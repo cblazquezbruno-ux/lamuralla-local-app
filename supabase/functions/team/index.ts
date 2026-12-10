@@ -41,6 +41,23 @@ Deno.serve(async (req) => {
       await admin.from('profiles').insert({ id: c.user!.id, role: 'admin', username, business: 'Equipo La Muralla', contact: b.name || username, price: 0 });
       return json({ ok: true });
     }
+    if (b.action === 'create_staff') {
+      // Persona del equipo de un cliente: entra con el MISMO usuario del cliente y su propia contraseña.
+      const { data: p } = await admin.from('profiles').select('id,role,username,business,logo_path').eq('id', b.clientId).single();
+      if (!p || p.role !== 'client') return json({ error: 'Cliente no encontrado' }, 404);
+      if (!b.password || String(b.password).length < 6) return json({ error: 'Mínimo 6 caracteres' }, 400);
+      const { data: st } = await admin.from('profiles').select('username').eq('parent_id', p.id);
+      const used = new Set((st || []).map((x: { username: string }) => x.username));
+      let n = 1; while (used.has(`${p.username}.s${n}`) && n <= 4) n++;
+      if (n > 4) return json({ error: 'Máximo 4 personas por cliente' }, 400);
+      const username = `${p.username}.s${n}`, email = `${username}@${DOMAIN}`;
+      await admin.rpc('allow_signup', { p_email: email });
+      const { data: c, error } = await admin.auth.admin.createUser({ email, password: String(b.password), email_confirm: true });
+      if (error) return json({ error: error.message }, 400);
+      const { error: e2 } = await admin.from('profiles').insert({ id: c.user!.id, role: 'staff', parent_id: p.id, username, business: p.business, logo_path: p.logo_path, contact: String(b.name || 'Equipo').slice(0, 60), price: 0, simple: true });
+      if (e2) { await admin.auth.admin.deleteUser(c.user!.id); return json({ error: e2.message }, 400); }
+      return json({ ok: true, slot: n });
+    }
     if (b.action === 'confirm_cancel') {
       const { data: p } = await admin.from('profiles').select('*').eq('id', b.userId).single();
       if (!p || p.role !== 'client') return json({ error: 'Cliente no encontrado' }, 404);

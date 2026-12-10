@@ -205,7 +205,7 @@ function landing(){const packs=S.packs||[],wheel=S.wheel||[];
   <section class="rv"><span class="lab">Quién está detrás</span><h2 style="margin-top:8px">Somos de Talavera.</h2>
     <div class="team"><div><img src="bruno.jpg" alt="Bruno" loading="lazy"><b>Bruno</b><span>Vídeo y estrategia</span></div><div><img src="jose-pedro.jpg" alt="José Pedro" loading="lazy"><b>José Pedro</b><span>Tu cuenta</span></div><div><img src="jesus.jpg" alt="Jesús" loading="lazy"><b>Jesús</b><span>Publicación</span></div></div>
     <p class="small muted" style="margin-top:14px">La Muralla Project: Local, Labs y Studio, en ${esc(S.invoice?.address||'Talavera de la Reina')}.</p></section>
-  ${wheel.length?`<section class="rv" id="ruleta"><span class="lab">La Ruleta de La Muralla</span><h2 style="margin-top:8px">Trae a otro negocio y gira.</h2>
+  ${false&&wheel.length?`<section class="rv" id="ruleta"><span class="lab">La Ruleta de La Muralla</span><h2 style="margin-top:8px">Trae a otro negocio y gira.</h2>
     <p class="sub" style="font-size:15px">Cuando ya seas cliente tendrás tu QR. Si otro negocio entra con él y paga su primer mes, giras la ruleta y te llevas un premio.</p>
     <div class="wheelbox"><span class="pin"></span>${wheelSvg(wheel)}</div>
     <div class="chips" style="justify-content:center">${wheel.map(w=>`<span class="chip">${esc(w.label)}</span>`).join('')}</div></section>`:''}
@@ -270,7 +270,7 @@ async function offer(){let o=null;try{o=await rpc('lead_offer',{p_token:TOKEN})}
     <ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
     <a class="btn ${i===1?'o':'g'}" style="margin-top:16px;${i===1?'':'background:var(--txt);color:#0a0a0b'}" href="../?lead=${encodeURIComponent(TOKEN)}&pack=${esc(p.id)}">Quiero el ${esc(p.name)}</a></div>`).join('')}
     <p class="xs muted" style="margin-top:14px">Primer mes por adelantado. Permanencia mínima de ${esc(o.minMonths||3)} meses; después, baja con ${esc(o.noticeDays||15)} días de aviso. Día extra de grabación: ${eur(o.extraDay||0)} + IVA.</p>
-    ${o.ref?`<p class="xs muted" style="margin-top:8px">🎡 Te invitó un negocio de La Muralla: cuando pagues tu primer mes, él gira la Ruleta.</p>`:''}</section>${foot()}`;
+</section>${foot()}`;
   paintCounter();tick()}
 
 /* ---------- legal ---------- */
