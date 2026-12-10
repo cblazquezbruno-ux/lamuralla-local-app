@@ -18,8 +18,13 @@ Deno.serve(async (req) => {
 
   if (table === 'messages') {
     if (r.from_team) { to = [r.client_id]; title = `${r.who || 'La Muralla'} · La Muralla`; url = './#chat'; }
-    else { to = await admins(); title = `💬 ${await biz(r.client_id)}`; url = './#chat'; }
+    else { to = await admins(); title = `💬 ${r.who ? r.who + ' · ' : ''}${await biz(r.client_id)}`; url = './#chat'; }
     body = String(r.text || '').slice(0, 160);
+  } else if (table === 'forum_msgs') {
+    // Foro del cliente: avisa al dueño, a su equipo y a La Muralla (menos a quien escribe).
+    const { data: mem } = await admin.from('profiles').select('id').or(`id.eq.${r.client_id},parent_id.eq.${r.client_id}`);
+    to = [...(mem || []).map((x: any) => x.id), ...(await admins())].filter((id) => id !== r.sender_id);
+    title = `💬 Foro · ${await biz(r.client_id)}`; body = `${r.sender_name || 'Alguien'}: ${String(r.text || '').slice(0, 140)}`; url = './#foro';
   } else if (table === 'events') {
     to = await admins(); title = `🎉 Nuevo evento · ${await biz(r.client_id)}`; body = `${r.title}${r.date ? ' · ' + fdate(r.date) : ''}. Responde con presupuesto.`;
   } else if (table === 'bookings') {

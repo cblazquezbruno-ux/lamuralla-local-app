@@ -28,6 +28,56 @@ Deno.serve(async (req) => {
       admin.from('settings').select('data').eq('id', 1).single(),
     ]);
     const s = st!.data;
+
+    // Vista sencilla (beta): dueño con vista sencilla o persona de su equipo (staff). El staff nunca ve pagos.
+    if (p && (p.simple || p.role === 'staff')) {
+      const staff = p.role === 'staff';
+      const cid = staff ? p.parent_id : uid;
+      const { data: owner } = await admin.from('profiles').select('*').eq('id', cid).single();
+      const today = todayES(), tIso = iso(today);
+      const day = Math.min(27, Math.max(1, Number(owner?.bill_day) || 9));
+      const cyc = (d: Date) => { let y = d.getFullYear(), m = d.getMonth(); if (d.getDate() <= day) { m--; if (m < 0) { m = 11; y--; } } return `${y}-${String(m + 1).padStart(2, '0')}`; };
+      const nextM = (k: string) => { const [y, m] = k.split('-').map(Number); return iso(new Date(y, m, 1)).slice(0, 7); };
+      const [{ data: cuotas }, { data: recs }, { data: posts }, { data: camps }, { data: hist2 }] = await Promise.all([
+        staff ? Promise.resolve({ data: [] as any[] }) : admin.from('cuotas').select('*').eq('client_id', cid),
+        admin.from('bookings').select('date,slot,who_name,content').eq('client_id', cid).gte('date', tIso).order('date').limit(5),
+        admin.from('posts').select('date,type,title').eq('client_id', cid).gte('date', tIso).order('date').limit(6),
+        admin.from('campaigns').select('title,starts,ends').eq('client_id', cid).gte('ends', tIso).order('starts').limit(3),
+        admin.from('assistant_messages').select('role,text').eq('user_id', uid).order('created_at', { ascending: false }).limit(10),
+      ]);
+      const fee = Number(owner?.price) || 0, cur = cyc(today);
+      let m = owner?.start_date ? cyc(new Date(owner.start_date)) : cur; const rows: string[] = []; const debe: string[] = []; let g = 0;
+      while (m <= cur && g++ < 36) { const q = (cuotas || []).find((x: any) => x.month === m); const paid = Number(q?.paid) || 0; const mn = MES[Number(m.slice(5)) - 1];
+        if (fee && paid >= fee) rows.push(`${mn}: pagado ${eur(paid)}${q?.paid_on ? ' el ' + fd(q.paid_on) : ''}`); else if (m === cur) rows.push(`${mn}: en curso, se paga el día ${day} del mes siguiente`); else { rows.push(`${mn}: sin pagar (${eur(fee - paid)})`); debe.push(mn); }
+        m = nextM(m); }
+      const recTxt = (recs || []).map((b: any) => `${fd(b.date)} ${b.slot}${b.who_name ? ' con ' + b.who_name : ''}${b.content ? ' (' + b.content + ')' : ''}`);
+      const postTxt = (posts || []).map((x: any) => `${fd(x.date)}: ${x.type} «${x.title}»`);
+      const campTxt = (camps || []).map((k: any) => `${k.title} del ${fd(k.starts)} al ${fd(k.ends)}`);
+      const ctx = [`Negocio: ${owner?.business}. Habla con: ${p.contact || 'el cliente'}${staff ? ' (persona del equipo del negocio; NO tiene acceso a pagos: si pregunta por pagos, dile que eso lo ve el dueño)' : ' (dueño)'}.`,
+        staff ? '' : `Tarifa: ${eur(fee)} al mes ${Number(owner?.iva_pct) === 0 ? 'sin IVA' : '+ IVA'}, se paga cada día ${day} el mes que termina. Meses: ${rows.join('; ') || 'ninguno'}.`,
+        `Próximas grabaciones: ${recTxt.join('; ') || 'ninguna'}.`, `Próximas publicaciones: ${postTxt.join('; ') || 'ninguna'}.`, `Campañas: ${campTxt.join('; ') || 'ninguna'}.`,
+        'La app está en versión de prueba (la oficial sale en enero de 2027). En la app: Pagos (con «Pásate a cobrar el día…» para decirnos día y hora), Grabaciones (y proponer un día), Contenido y resultados, Foro con todo el equipo, chat privado con La Muralla.'].filter(Boolean).join('\n');
+      let reply = '';
+      const key = Deno.env.get('ANTHROPIC_API_KEY');
+      if (key) {
+        const msgs = [...(hist2 || [])].reverse().map((x: any) => ({ role: x.role, content: x.text })); msgs.push({ role: 'user', content: q });
+        const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+          body: JSON.stringify({ model: Deno.env.get('ASSISTANT_MODEL') || 'claude-haiku-5-5', max_tokens: 400, system: `Eres el asistente de la app de La Muralla Local (agencia de contenido para negocios de Talavera de la Reina). Español de España, cercano y muy breve (máximo 3 frases). Responde SOLO con estos datos; si no lo sabes, di que lo pregunten en el chat privado con La Muralla. No inventes fechas ni importes.\n\n${ctx}`, messages: msgs }) });
+        if (r.ok) { const j = await r.json(); reply = (j.content || []).map((c: any) => c.text || '').join('').trim(); }
+      }
+      if (!reply) {
+        const n = norm(q); const has = (...w: string[]) => w.some((x) => n.includes(x));
+        if (has('hola', 'buenas', 'hey')) reply = `¡Hola, ${String(p.contact || '').split(' ')[0] || 'qué tal'}! Pregúntame cuándo grabamos, qué se publica, la campaña${staff ? '' : ' o tus pagos'}.`;
+        else if (has('pago', 'pagar', 'cobr', 'cuota', 'debo', 'precio')) reply = staff ? 'Los pagos los ve el dueño del negocio. Para cualquier duda, escribe en el chat privado con La Muralla.' : (debe.length ? `Te falta por pagar ${debe.join(' y ')} (${eur(fee * debe.length)}). En Pagos toca «Pásate a cobrar el día…» y dinos cuándo pasamos.` : `Estás al día. Pagas ${eur(fee)} cada día ${day}.`) + (rows.length ? ` Detalle: ${rows.join('; ')}.` : '');
+        else if (has('grab', 'rodaje', 'venis', 'vienen', 'quien', 'cuando')) reply = recTxt.length ? `Próxima grabación: ${recTxt[0]}.` + (recTxt.length > 1 ? ` Después: ${recTxt.slice(1).join('; ')}.` : '') : 'Aún no hay grabación programada. En Grabaciones puedes proponer un día y te confirmamos quién va.';
+        else if (has('campan')) reply = campTxt.length ? `Campaña: ${campTxt.join('; ')}.` : 'Ahora mismo no hay campaña programada.';
+        else if (has('public', 'post', 'reel', 'carrusel', 'contenido', 'calendario')) reply = postTxt.length ? `Lo próximo que se publica: ${postTxt.slice(0, 3).join('; ')}.` : 'Aún no hay publicaciones programadas. Si queréis algo en concreto, dejadlo en el Foro.';
+        else if (has('idea', 'foro', 'propuesta')) reply = 'Escribid las ideas en el Foro: lo leemos todos (vosotros y La Muralla) y, si encaja, lo grabamos.';
+        else reply = 'No tengo esa respuesta. Pregúntame por grabaciones, publicaciones, campañas' + (staff ? '' : ' o pagos') + ', o escribe en el chat privado con La Muralla.';
+      }
+      await admin.from('assistant_messages').insert([{ user_id: uid, role: 'user', text: q }, { user_id: uid, role: 'assistant', text: reply }]);
+      return json({ reply, ai: !!key });
+    }
     const today = todayES(); const tIso = iso(today);
     const wm = today.getDate() > 24 ? iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)).slice(0, 7) : tIso.slice(0, 7);
     const lead = Math.ceil(Number(s.changeHours || 48) / 24);
