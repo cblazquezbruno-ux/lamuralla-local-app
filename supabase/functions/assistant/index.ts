@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       const fee = Number(owner?.price) || 0, cur = cyc(today);
       let m = owner?.start_date ? cyc(new Date(owner.start_date)) : cur; const rows: string[] = []; const debe: string[] = []; const plazo: string[] = []; let lastDay = ''; let g = 0;
       while (m <= cur && g++ < 36) { const q = (cuotas || []).find((x: any) => x.month === m); const paid = Number(q?.paid) || 0; const mn = MES[Number(m.slice(5)) - 1];
-        const [yy, mo] = m.split('-').map(Number); const due = iso(new Date(yy, mo, day)); const ge = iso(new Date(yy, mo, day + 3));
+        const [yy, mo] = m.split('-').map(Number); const due = iso(new Date(yy, mo, day)); const ge = iso(new Date(yy, mo, day + 2));
         if (fee && paid >= fee) rows.push(`${mn}: pagado ${eur(paid)}${q?.paid_on ? ' el ' + fd(q.paid_on) : ''}`);
         else if (tIso < due) rows.push(`${mn}: en curso, se abona del ${fd(due)} al ${fd(ge)}`);
         else if (tIso <= ge) { rows.push(`${mn}: en plazo, puede abonarlo hasta el ${fd(ge)}`); plazo.push(mn); lastDay = fd(ge); }
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       const postTxt = (posts || []).map((x: any) => `${fd(x.date)}: ${x.type} «${x.title}»`);
       const campTxt = (camps || []).map((k: any) => `${k.title} del ${fd(k.starts)} al ${fd(k.ends)}`);
       const ctx = [`Negocio: ${owner?.business}. Habla con: ${p.contact || 'el cliente'}${staff ? ' (persona del equipo del negocio; NO tiene acceso a pagos: si pregunta por pagos, dile que eso lo ve el dueño)' : ' (dueño)'}.`,
-        staff ? '' : `Tarifa: ${eur(fee)} al mes ${Number(owner?.iva_pct) === 0 ? 'sin IVA' : '+ IVA'}, se abona cada día ${day} el mes que termina, con margen hasta el día ${day + 3}. Meses: ${rows.join('; ') || 'ninguno'}.`,
+        staff ? '' : `Tarifa: ${eur(fee)} al mes ${Number(owner?.iva_pct) === 0 ? 'sin IVA' : '+ IVA'}, se abona cada día ${day} el mes que termina, con margen hasta el día ${day + 2}. Meses: ${rows.join('; ') || 'ninguno'}.`,
         `Próximas grabaciones: ${recTxt.join('; ') || 'ninguna'}.`, `Próximas publicaciones: ${postTxt.join('; ') || 'ninguna'}.`, `Campañas: ${campTxt.join('; ') || 'ninguna'}.`,
         'La app está en versión de prueba (la oficial sale en enero de 2027). En la app: Pagos (con «Elegir cómo y cuándo abonar»: viene a La Muralla o pasamos por su local), Grabaciones (y proponer un día), Contenido y resultados, Foro con todo el equipo, chat privado con La Muralla.'].filter(Boolean).join('\n');
       let reply = '';
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
       if (!reply) {
         const n = norm(q); const has = (...w: string[]) => w.some((x) => n.includes(x));
         if (has('hola', 'buenas', 'hey')) reply = `¡Hola, ${String(p.contact || '').split(' ')[0] || 'qué tal'}! Pregúntame cuándo grabamos, qué se publica, la campaña${staff ? '' : ' o tus pagos'}.`;
-        else if (has('pago', 'pagar', 'cobr', 'cuota', 'debo', 'precio')) reply = staff ? 'Los pagos los ve el dueño del negocio. Para cualquier duda, escribe en el chat privado con La Muralla.' : (debe.length ? `Te falta por abonar ${debe.join(' y ')} (${eur(fee * debe.length)}). En Pagos toca «Elegir cómo y cuándo abonar».` : plazo.length ? `Tienes hasta el ${lastDay} para abonar ${plazo.join(' y ')} (${eur(fee * plazo.length)}). En Pagos eliges si vienes a La Muralla o pasamos por tu local.` : `Estás al día. Se abona cada día ${day}, con margen hasta el ${day + 3}.`) + (rows.length ? ` Detalle: ${rows.join('; ')}.` : '');
+        else if (has('pago', 'pagar', 'cobr', 'cuota', 'debo', 'precio')) reply = staff ? 'Los pagos los ve el dueño del negocio. Para cualquier duda, escribe en el chat privado con La Muralla.' : (debe.length ? `Te falta por abonar ${debe.join(' y ')} (${eur(fee * debe.length)}). En Pagos toca «Elegir cómo y cuándo abonar».` : plazo.length ? `Tienes hasta el ${lastDay} para abonar ${plazo.join(' y ')} (${eur(fee * plazo.length)}). En Pagos eliges si vienes a La Muralla o pasamos por tu local.` : `Estás al día. Se abona cada día ${day}, con margen hasta el ${day + 2}.`) + (rows.length ? ` Detalle: ${rows.join('; ')}.` : '');
         else if (has('grab', 'rodaje', 'venis', 'vienen', 'quien', 'cuando')) reply = recTxt.length ? `Próxima grabación: ${recTxt[0]}.` + (recTxt.length > 1 ? ` Después: ${recTxt.slice(1).join('; ')}.` : '') : 'Aún no hay grabación programada. En Grabaciones puedes proponer un día y te confirmamos quién va.';
         else if (has('campan')) reply = campTxt.length ? `Campaña: ${campTxt.join('; ')}.` : 'Ahora mismo no hay campaña programada.';
         else if (has('public', 'post', 'reel', 'carrusel', 'contenido', 'calendario')) reply = postTxt.length ? `Lo próximo que se publica: ${postTxt.slice(0, 3).join('; ')}.` : 'Aún no hay publicaciones programadas. Si queréis algo en concreto, dejadlo en el Foro.';

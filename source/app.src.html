@@ -1558,7 +1558,7 @@ const isStaff=()=>D.me?.role==='staff';
 const billDay=c=>Math.min(27,Math.max(1,num(c&&c.bill_day)||9));
 const cycleOf=(d,c)=>{let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<=billDay(c)){m--;if(m<0){m=11;y--}}return `${y}-${pad(m+1)}`};
 const dueOf=(k,c)=>{const[y,m]=k.split('-').map(Number);return iso(new Date(y,m,billDay(c)))};
-const GRACE=3;const graceEnd=(k,c)=>iso(addDays(parse(dueOf(k,c)),GRACE));
+const GRACE=2;const graceEnd=(k,c)=>iso(addDays(parse(dueOf(k,c)),GRACE));
 const leftTxt=n=>n<=0?'Hoy es el último día para abonar':n===1?'Queda 1 día para abonar':`Quedan ${n} días para abonar`;
 const nextYm=k=>{const[y,m]=k.split('-').map(Number);return ym(new Date(y,m,1))};
 const mesDe=k=>MES[+k.slice(5,7)-1];
