@@ -2223,8 +2223,8 @@ function dayItems(c,k){const staff=isStaff(),out=[];
   return out.join('')}
 
 function dSteps(c,k){const st=k.steps||[];if(!st.length)return '';const done=st.filter(x=>x.done).length;
-  return `<div class="h3row"><h3>Tareas de la campaña</h3><span class="xs muted">${done}/${st.length} hechas</span></div><div class="pbar"><i style="--w:${Math.round(done/st.length*100)}%"></i></div>
-  <div class="steps">${st.map(x=>`<div class="stp ${x.done?'ok':''}"><span class="ck">${x.done?I('check','s'):''}</span><span class="grow">${esc(x.t)}</span><em>${x.done?'Hecho':'Pendiente'}</em></div>`).join('')}</div>`}
+  return `<div class="h3row"><h3>Cómo va tu campaña</h3><span class="xs muted">${done} de ${st.length}</span></div><div class="pbar"><i style="--w:${Math.round(done/st.length*100)}%"></i></div>
+  <div class="steps">${st.map(x=>`<div class="stp ${x.done?'ok':''}"><span class="ck">${x.done?I('check','s'):''}</span><span class="grow">${esc(x.t)}</span><em>${x.done?'Hecho':'Próximo'}</em></div>`).join('')}</div>`}
 
 function dHome(c){const staff=isStaff(),k=campNow(c),rs=reportsOf(c.id),gr=rs.length>1?num(rs[rs.length-1].data.seguidores)-num(rs[0].data.seguidores):0,fm=forumOf(c.id),lf=fm[fm.length-1],fu=forumUnread(c.id);
   const nm=(D.me.contact||'').split(' ')[0];
@@ -2428,7 +2428,7 @@ Object.assign(A,{
     <div class="field mt12"><label>Etiquetas (opcional)</label><input class="inp" id="kaG" value="${esc(k.tags||'')}" placeholder="Navidad · Captación · Nuevos clientes"></div>
     <div class="field"><label>Presupuesto (€) · vacío = lo que sobró de las cuotas (${eur(campBudget(cid,(k.starts||iso(TODAY)).slice(0,7)))})</label><input class="inp" type="number" inputmode="decimal" id="kaU" value="${esc(k.budget??'')}"></div>
     <div class="field"><label>Estrategia (la ve el cliente)</label><textarea class="inp" id="kaN">${esc(k.note||'')}</textarea></div>
-    <div class="field"><label>Tareas (una por línea; empieza con «x » las hechas)</label><textarea class="inp" id="kaS" placeholder="Definir guion\nx Grabación de contenidos">${esc((k.steps||[]).map(x=>(x.done?'x ':'')+x.t).join('\n'))}</textarea></div>
+    <div class="field"><label>Hitos que ve el cliente (uno por línea; «x » delante = hecho). Nada interno.</label><textarea class="inp" id="kaS" placeholder="Definir guion\nx Grabación de contenidos">${esc((k.steps||[]).map(x=>(x.done?'x ':'')+x.t).join('\n'))}</textarea></div>
     <div class="field"><label>Gasto en anuncios por día</label><div class="nxl">${(k.spend||[]).map((x,i)=>`<div class="nx"><span class="grow"><b>${eur(x.eur)} · ${short(x.d)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</span><button class="pill" data-act="spDel" data-i="${i}">${I('trash','s')}</button></div>`).join('')||'<p class="xs muted">Sin gastos todavía.</p>'}</div>
       <div class="row mt8" style="gap:6px"><input class="inp" type="date" id="spD" value="${iso(TODAY)}" style="flex:1.2;min-width:0;padding:0 8px"><input class="inp" type="number" inputmode="decimal" id="spE" placeholder="€" style="flex:.7;min-width:0;padding:0 8px"><input class="inp" id="spN" placeholder="Qué (opcional)" style="flex:1.2;min-width:0;padding:0 8px"><button class="btn ghost sm" style="width:auto;padding:0 12px" data-act="spAdd">${I('plus','s')}</button></div></div>
     <div class="err" id="kaE"></div><button class="btn o mt16" data-act="campSave" data-id="${k.id||''}">Guardar</button>${k.id?`<button class="btn outline sm mt8" data-act="campDel" data-id="${k.id}">${I('trash','s')} Borrar</button>`:''}`)},
