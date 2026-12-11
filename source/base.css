@@ -552,3 +552,7 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 .pd{width:48px;height:52px;flex:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gris2);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .pd b{font-size:20px;color:var(--blanco);line-height:1}
 .pi .grow{flex:1;min-width:0}.pi em{display:block;font-style:normal;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.pi b{display:block;font-size:15px}.pi small{display:block;color:var(--gris2);font-size:12.5px}
+.cc.rec{background:var(--ac);color:var(--acx)}.cc.rec .ico{color:var(--acx)}
+.cc.sel{background:#fff;color:#111}.cc.sel .ico{color:#111}
+.ct.rec{background:#4fd1c5;color:#062e2a}.ct.rec .tb i{background:#062e2a!important}
+.ct.sel{background:#16171a;color:#fff}

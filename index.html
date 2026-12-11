@@ -572,6 +572,10 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 .pd{width:48px;height:52px;flex:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gris2);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .pd b{font-size:20px;color:var(--blanco);line-height:1}
 .pi .grow{flex:1;min-width:0}.pi em{display:block;font-style:normal;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.pi b{display:block;font-size:15px}.pi small{display:block;color:var(--gris2);font-size:12.5px}
+.cc.rec{background:var(--ac);color:var(--acx)}.cc.rec .ico{color:var(--acx)}
+.cc.sel{background:#fff;color:#111}.cc.sel .ico{color:#111}
+.ct.rec{background:#4fd1c5;color:#062e2a}.ct.rec .tb i{background:#062e2a!important}
+.ct.sel{background:#16171a;color:#fff}
 
 /* ===== real-app additions ===== */
 body{padding-top:env(safe-area-inset-top)}
@@ -2225,7 +2229,7 @@ function dCal(c,mode){if(mode==='content')return cCal(c);if(!ui.campM)ui.campM=y
   const sel=ui.calSel&&ui.calSel.startsWith(m)?ui.calSel:null,first=new Date(y,mm-1,1),startW=(first.getDay()+6)%7,dim=new Date(y,mm,0).getDate();let cells='';for(let i=0;i<startW;i++)cells+='<span></span>';
   for(let d=1;d<=dim;d++){const k=`${m}-${pad(d)}`,dp=ps.filter(p=>p.date===k),dr=rs.filter(b=>b.date===k),cp=campOn(c.id,k),start=campsOf(c.id).some(x=>x.starts===k);
     const ic=dr.length?'cam':start?'star':dp.length?(PIC[dp[0].type]||'film'):'';
-    cells+=`<button class="cc ${cp?'cp':''} ${k===iso(TODAY)?'t':''} ${k===sel?'sel':''} ${ic?'has':''}" style="--i:${d}" data-act="calPick" data-d="${k}"><span>${d}</span>${ic?I(ic,'s'):''}${dr.length+dp.length>1?`<i class="cn">${dr.length+dp.length}</i>`:''}</button>`}
+    cells+=`<button class="cc ${cp?'cp':''} ${dr.length?'rec':''} ${k===iso(TODAY)?'t':''} ${k===sel?'sel':''} ${ic?'has':''}" style="--i:${d}" data-act="calPick" data-d="${k}"><span>${d}</span>${ic?I(ic,'s'):''}${dr.length+dp.length>1?`<i class="cn">${dr.length+dp.length}</i>`:''}</button>`}
   const it=sel?dayItems(c,sel):'';
   return `<div class="calc"><div class="calh"><button data-act="campNav" data-d="-1" aria-label="Mes anterior">${I('chevL','s')}</button><b>${cap(MES[mm-1])} ${y}</b><button data-act="campNav" data-d="1" aria-label="Mes siguiente">${I('chev','s')}</button></div>
    <div class="dow2">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${cells}</div>
@@ -2235,7 +2239,7 @@ const TCOL={reel:'#ff7a59',carrusel:'#5ab0ff',foto:'#ffd166',story:'#b18cff',tik
 function cCal(c){if(!ui.contM)ui.contM=ym(TODAY);const m=ui.contM,[y,mm]=m.split('-').map(Number),ps=postsOf(c.id,m),rs=recsOf(c.id).filter(b=>b.date.startsWith(m));
   const sel=ui.contSel&&ui.contSel.startsWith(m)?ui.contSel:null,first=new Date(y,mm-1,1),startW=(first.getDay()+6)%7,dim=new Date(y,mm,0).getDate();let cells='';for(let i=0;i<startW;i++)cells+='<span></span>';
   for(let d=1;d<=dim;d++){const k=`${m}-${pad(d)}`,dp=ps.filter(p=>p.date===k),dr=rs.filter(b=>b.date===k),items=[...dr.map(()=>'rec'),...dp.map(p=>p.type)];
-    cells+=`<button class="ct ${k===iso(TODAY)?'t':''} ${k===sel?'sel':''} ${items.length?'has':''}" style="--i:${d}" data-act="contPick" data-d="${k}"><span>${d}</span><span class="tb">${items.slice(0,3).map(t=>`<i style="background:${TCOL[t]||TCOL.otro}"></i>`).join('')}</span></button>`}
+    cells+=`<button class="ct ${dr.length?'rec':''} ${k===iso(TODAY)?'t':''} ${k===sel?'sel':''} ${items.length?'has':''}" style="--i:${d}" data-act="contPick" data-d="${k}"><span>${d}</span><span class="tb">${items.slice(0,3).map(t=>`<i style="background:${TCOL[t]||TCOL.otro}"></i>`).join('')}</span></button>`}
   const up=[...rs.map(b=>({k:b.date,t:'rec',n:b.content||'Grabación',s:b.slot})),...ps.map(p=>({k:p.date,t:p.type,n:p.title,s:ptName(p.type),id:p.id}))].filter(x=>!sel||x.k===sel).sort((a,b)=>a.k.localeCompare(b.k));
   return `<div class="ctc"><div class="calh"><button data-act="contNav" data-d="-1" aria-label="Mes anterior">${I('chevL','s')}</button><b>${cap(MES[mm-1])} ${y}</b><button data-act="contNav" data-d="1" aria-label="Mes siguiente">${I('chev','s')}</button></div>
    <div class="dow2">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${cells}</div>
