@@ -476,3 +476,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
 .tcard .who2{top:auto;bottom:12px}
 .tcard.nx2{padding-bottom:52px}
 .nx .grow{flex:1;min-width:0}
+/* aviso iluminado: cualquier tarjeta con algo pendiente */
+.lit{animation:pop .45s both,litr 1.8s ease-in-out .5s infinite!important}
+.lit.ac{animation:pop .45s both,lita 1.8s ease-in-out .5s infinite!important}
+@keyframes litr{0%,100%{box-shadow:0 0 0 0 rgba(255,90,80,0),0 0 18px rgba(255,90,80,.25)}50%{box-shadow:0 0 0 3px rgba(255,90,80,.35),0 0 34px rgba(255,90,80,.55)}}
+@keyframes lita{0%,100%{box-shadow:0 0 0 0 transparent,0 0 16px color-mix(in srgb,var(--ac) 20%,transparent)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 40%,transparent),0 0 32px color-mix(in srgb,var(--ac) 55%,transparent)}}
+.warn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#ffcc33;color:#3a2600;box-shadow:0 0 22px rgba(255,204,51,.6);animation:wbl 1.4s ease-in-out infinite}
+.warn .ico{width:26px;height:26px;stroke-width:2.4}
+@keyframes wbl{0%,100%{transform:scale(1)}50%{transform:scale(1.08);box-shadow:0 0 34px rgba(255,204,51,.9)}}
+.tapme{margin-top:10px;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 8px;border-radius:12px;background:#ff6b5f;color:#fff;font-weight:800;font-size:12.5px;text-align:center;animation:tapg 1.8s ease-in-out infinite}
+@keyframes tapg{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.tcard.pay.ko{min-height:170px}
+.fab.lit{animation:pop .5s both,lita 1.6s ease-in-out .5s infinite!important}
+@media (prefers-reduced-motion:reduce){.lit,.warn,.tapme{animation:none!important}}
