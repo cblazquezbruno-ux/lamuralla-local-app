@@ -489,3 +489,51 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
 .tcard.pay.ko{min-height:170px}
 .fab.lit{animation:pop .5s both,lita 1.6s ease-in-out .5s infinite!important}
 @media (prefers-reduced-motion:reduce){.lit,.warn,.tapme{animation:none!important}}
+.cdn{width:54px;height:54px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ac);color:var(--acx);line-height:1}
+.cdn b{font-size:24px}.cdn small{font-size:10px;font-weight:800;text-transform:uppercase}
+.tcard.pay.pz{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 22%,#141612),#121410);border-color:color-mix(in srgb,var(--ac) 55%,transparent);min-height:170px}
+.tcard.pay.pz .tch{color:var(--ac)}
+.tapme.ok{background:var(--ac);color:var(--acx)}
+.cdbig{display:flex;align-items:baseline;gap:8px;margin-top:6px}.cdbig b{font-size:64px;line-height:1;letter-spacing:-.03em;color:var(--ac);margin:0}.cdbig span{font-size:20px;font-weight:700}
+.paybig .hk2 .ico{vertical-align:-3px}
+/* --- color del cliente en toda la app (también chats y ventanas) --- */
+body.thm{--naranja:var(--ac);--naranja2:var(--ac)}
+body.thm .pill.o{background:color-mix(in srgb,var(--ac) 15%,transparent);border-color:color-mix(in srgb,var(--ac) 50%,transparent);color:var(--ac)}
+body.thm .chip.on{background:color-mix(in srgb,var(--ac) 16%,transparent);border-color:var(--ac)}
+body.thm .seg button.on{background:var(--ac);color:var(--acx,#0c0e08)}
+body.thm .msg.me,body.thm .chatbar button,body.thm .btn.o{color:#0c0e08}
+body.thm .msg.me .t,body.thm .msg.me .rd{color:rgba(12,14,8,.6)}
+/* --- acabado: entradas, brillos y toques --- */
+.hi{font-size:15px;color:var(--gris);margin:2px 2px 10px;animation:pop .4s both}.hi b{color:var(--blanco)}
+.hero2 h1,.hero2 .hd,.hero2 .htag,.hero2 .hk2{animation:rise2 .7s cubic-bezier(.2,.8,.2,1) both}
+.hero2 .hk2{animation-delay:.05s}.hero2 h1{animation-delay:.12s}.hero2 .hd{animation-delay:.2s}.hero2 .htag{animation-delay:.28s}
+@keyframes rise2{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.bud:after,.tcard.pay.pz:after,.paybig.ok:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s ease-in-out 1.2s infinite;pointer-events:none;border-radius:inherit}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.tcard,.bud,.r2,.cc,.mc,.fab,.mi2{transition:transform .15s ease}
+.tcard:active,.bud:active,.r2:active,.cc:active,.mc:active,.mi2:active{transform:scale(.97)}
+.fab:active{transform:scale(.92)}
+.cc{animation:pop .35s both;animation-delay:calc(var(--i,0)*12ms)}
+.cdn small{color:var(--acx)}
+.mc.plazo{border-left-color:var(--ac)}
+.mc{animation:pop .4s both}.mc:nth-child(2){animation-delay:.06s}.mc:nth-child(3){animation-delay:.12s}.mc:nth-child(4){animation-delay:.18s}
+/* --- análisis de resultados --- */
+.mchips{display:flex;gap:8px;overflow-x:auto;margin:10px -20px 0;padding:0 20px 2px;scrollbar-width:none}.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--gris)}.mchips button.on{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.angrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.an{padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);animation:pop .45s both;animation-delay:var(--d)}
+.anh{display:flex;justify-content:space-between;align-items:center;gap:6px}.anh span{font-size:12.5px;color:var(--gris2);font-weight:700}
+.anh em{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:99px}.anh em.up{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}.anh em.dn{background:rgba(239,127,123,.16);color:#ff9a94}
+.an>b{display:block;font-size:26px;letter-spacing:-.02em;margin-top:6px}
+.anb{position:relative;height:16px;margin-top:8px}.anb i{position:absolute;left:0;height:6px;border-radius:4px;width:var(--w);animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.anb i.now{top:0;background:var(--ac)}.anb i.prev{top:9px;background:rgba(255,255,255,.18)}
+.an small{display:block;font-size:11.5px;color:var(--gris2);margin-top:2px}
+.anbest{display:flex;gap:12px;align-items:center;margin-top:10px;padding:14px 16px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 22%,#141612),#141612);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent)}
+.anbest .ico{color:var(--ac);width:22px;height:22px}.anbest small{display:block;font-size:12px;color:var(--gris)}.anbest b{font-size:15.5px}
+.annote{margin-top:10px;font-size:14px;line-height:1.6;color:var(--gris);padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.inp.filled{border-color:var(--naranja);box-shadow:0 0 0 3px color-mix(in srgb,var(--naranja) 25%,transparent)}
+body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in srgb,var(--ac) 70%,#fff),var(--ac))}
+.th .glowb{background:radial-gradient(circle,color-mix(in srgb,var(--ac) 40%,transparent),transparent 70%)}
+.th .vz{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 10%,#1f2124),#141518)}
+.th .rcd{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.anh{flex-wrap:wrap;row-gap:4px}.anh span{min-width:0}.anh em{white-space:nowrap;flex:none}
