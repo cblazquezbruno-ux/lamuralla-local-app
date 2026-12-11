@@ -570,3 +570,8 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 .bud.xmas{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 30%,#141612),#121410 60%,rgba(120,20,20,.35))}
 .xstar{position:absolute;right:16px;top:12px;color:#ffd166;font-size:16px;text-shadow:0 0 12px #ffd166;animation:twk 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.snow i,.lights i,.xstar{animation:none}}
+.msg[data-act]{cursor:pointer}
+.mc.debe{background:linear-gradient(120deg,rgba(239,83,80,.22),rgba(239,83,80,.06));border:1.5px solid rgba(239,127,123,.7);border-left:6px solid #ef5350;animation:pop .4s both,litr 1.8s ease-in-out .5s infinite}
+.mc.debe .mcl b{font-size:19px}.mc.debe .mcl small{color:#ffb4ae}
+.mc.debe .sb.ko{font-size:13px;padding:6px 12px;background:#ef5350;color:#fff}
+.mc.debe .mcr b{font-size:20px;color:#fff}.mc.debe .mcr small{color:#ffb4ae;font-weight:700}

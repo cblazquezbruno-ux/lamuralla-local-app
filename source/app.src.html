@@ -1067,7 +1067,7 @@ function chatList(cid,teamView){
   ms.forEach(m=>{const dl=dayLabel(m.created_at);if(dl!==last){out+=`<div class="daysep">${dl}</div>`;last=dl}
     const mine=teamView?m.from_team:!m.from_team;
     const read=teamView?m.read_by_client:m.read_by_team;
-    out+=`<div class="msg ${mine?'me':'them'}">${m.from_team&&(!mine||teamView)?`<div class="who" ${mine?'style="color:var(--carbon);opacity:.7"':''}>${esc(m.who||'Equipo')}</div>`:''}${!m.from_team&&teamView?`<div class="who">${esc(D.profiles.find(p=>p.id===cid)?.contact||'Cliente')}</div>`:''}${esc(m.text).replace(/\n/g,'<br>')}<div class="t">${hhmm(m.created_at)}${mine?`<span class="rd">${read?'✓✓':'✓'}</span>`:''}</div></div>`});
+    out+=`<div class="msg ${mine?'me':'them'}" ${teamView||(!m.from_team)?`data-act="mDel" data-id="${m.id}"`:''}>${m.from_team&&(!mine||teamView)?`<div class="who" ${mine?'style="color:var(--carbon);opacity:.7"':''}>${esc(m.who||'Equipo')}</div>`:''}${!m.from_team&&teamView?`<div class="who">${esc(D.profiles.find(p=>p.id===cid)?.contact||'Cliente')}</div>`:''}${esc(m.text).replace(/\n/g,'<br>')}<div class="t">${hhmm(m.created_at)}${mine?`<span class="rd">${read?'✓✓':'✓'}</span>`:''}</div></div>`});
   return out||'<p class="small muted">Escribe el primer mensaje.</p>';
 }
 function cChat(c){
@@ -1756,9 +1756,9 @@ function fmsg(m,teamView){const mine=m.sender_id===D.me.id,pic=m.team?teamPicByN
   return `<div class="fm ${mine?'me':''}">${mine?'':avatar(m.sender_name,pic,30)}<div class="msg ${mine?'me':'them'}" ${mine||isAdmin()?`data-act="fDel" data-id="${m.id}"`:''}>${mine?'':`<div class="who">${esc(m.sender_name||'')}${m.team?' · La Muralla':''}</div>`}${esc(m.text).replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" class="flink">$1</a>')}<div class="t">${hhmm(m.created_at)}</div></div></div>`}
 function forumList(cid){let out='',last='';forumOf(cid).forEach(m=>{const dl=dayLabel(m.created_at);if(dl!==last){out+=`<div class="daysep">${dl}</div>`;last=dl}out+=fmsg(m)});return out||'<p class="small muted" style="text-align:center;padding:20px 0">Escribid aquí ideas, enlaces o dudas. Lo leemos todos.</p>'}
 function pgForo(c){const mem=[...(isAdmin()?[prof(c.id),...D.profiles.filter(p=>p.parent_id===c.id)]:[])];
-  return `<div class="chathead"><div class="avs">${avatar('B',IMG.bruno,30)}${avatar(c.contact||'O',c.id===D.me.id?myPhoto():photoUrl(prof(c.id))||'',30)}</div><div><h3>Foro de ${esc(c.business||'')}</h3><div class="xs muted">Tu equipo y La Muralla · toca tu mensaje para borrarlo</div></div></div>
+  return `<div class="chathead"><div class="avs">${avatar('B',IMG.bruno,30)}${avatar(c.contact||'O',c.id===D.me.id?myPhoto():photoUrl(prof(c.id))||'',30)}</div><div><h3>Foro de ${esc(c.business||'')}</h3><div class="xs muted">Tu equipo y La Muralla · toca un mensaje tuyo para eliminarlo</div></div></div>
   <div class="chat mt16" id="foroBox">${forumList(c.id)}</div>`}
-function pgPriv(c){return `<div class="chathead"><div class="avs"><img src="${IMG.bruno}" alt=""><img src="${IMG.jp}" alt=""><img src="${IMG.jesus}" alt=""></div><div><h3>La Muralla</h3><div class="xs muted"><span class="online"></span>Privado · toca tu mensaje para borrarlo</div></div></div>
+function pgPriv(c){return `<div class="chathead"><div class="avs"><img src="${IMG.bruno}" alt=""><img src="${IMG.jp}" alt=""><img src="${IMG.jesus}" alt=""></div><div><h3>La Muralla</h3><div class="xs muted"><span class="online"></span>Privado · toca un mensaje tuyo para eliminarlo</div></div></div>
   <div class="chat mt16" id="chatBox">${privList(D.me.id)}<div id="typingSlot"></div></div>`}
 function privList(cid){const ms=D.messages.filter(m=>m.client_id===cid);let out='',last='';
   ms.forEach(m=>{const dl=dayLabel(m.created_at);if(dl!==last){out+=`<div class="daysep">${dl}</div>`;last=dl}const mine=m.sender_id===D.me.id;
@@ -1771,8 +1771,9 @@ async function sendForo(text,cid){const team=isAdmin(),row={client_id:cid,sender
   if(error){toast('No se ha enviado. Revisa tu conexión.');render(true);return}if(!D.forum.some(m=>m.id===data.id))D.forum.push(data);markForum(cid);render(true)}
 async function markForum(cid){const now=new Date().toISOString();const r=(D.freads||[]).find(x=>x.client_id===cid);if(r)r.read_at=now;else(D.freads=D.freads||[]).push({client_id:cid,read_at:now});try{await sb.from('forum_reads').upsert({user_id:D.me.id,client_id:cid,read_at:now})}catch(e){}}
 Object.assign(A,{
-  async fDel(el){if(!confirmTwice(el,'¿Borrar mensaje? Toca otra vez'))return;await sb.from('forum_msgs').delete().eq('id',el.dataset.id);D.forum=D.forum.filter(m=>m.id!==el.dataset.id);render(true)},
-  async mDel(el){if(!confirmTwice(el,'¿Borrar mensaje? Toca otra vez'))return;await sb.from('messages').delete().eq('id',el.dataset.id);D.messages=D.messages.filter(m=>m.id!==el.dataset.id);render(true)},
+  fDel(el){msgDelSheet('forum',el.dataset.id)},mDel(el){msgDelSheet('messages',el.dataset.id)},
+  async msgDelOk(el){const t=el.dataset.t,id=el.dataset.id;el.classList.add('loading');const{error}=await sb.from(t==='forum'?'forum_msgs':'messages').delete().eq('id',id);
+    if(error){el.classList.remove('loading');toast('No se pudo borrar: '+error.message);return}if(t==='forum')D.forum=D.forum.filter(m=>m.id!==id);else D.messages=D.messages.filter(m=>m.id!==id);closeSheet(true);render(true);toast('Mensaje eliminado')},
   async staffSetupOk(el){const n=$('#myName').value.trim();if(!n){$('#myE').textContent='Escribe tu nombre';return}el.classList.add('loading');
     await upd('profiles',{contact:n,onboarding:{...(D.me.onboarding||{}),named:true}},{id:D.me.id});D.me.contact=n;D.me.onboarding={...(D.me.onboarding||{}),named:true};ui.tab='inicio';render()}
 });
@@ -1839,6 +1840,7 @@ function simpleAdminPagos(c){
 }
 
 function campKeep(){const k=ui.campDraft;if(!k)return;const g=id=>$('#'+id)?.value;k.title=g('kaT')??k.title;k.starts=g('kaA')??k.starts;k.ends=g('kaB')??k.ends;k.tags=g('kaG')??k.tags;k.budget=g('kaU')===''?null:(g('kaU')??k.budget);k.note=g('kaN')??k.note;const st=g('kaS');if(st!=null)k.steps=st.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/^x\s/i.test(x)?{t:x.slice(2).trim(),done:true}:{t:x,done:false})}
+function msgDelSheet(t,id){const m=(t==='forum'?D.forum:D.messages).find(x=>x.id===id);if(!m)return;sheet(`<span class="label">Mensaje</span><p class="guion mt12" style="max-height:30vh;overflow:auto">${esc(m.text)}</p><button class="btn mt16" style="background:#ef5350;color:#fff" data-act="msgDelOk" data-t="${t}" data-id="${id}">${I('trash','s')} Eliminar mensaje</button><button class="btn outline sm mt8" data-act="closeSheet">Cancelar</button>`)}
 async function reloadSimple(){await loadAll();if(isAdmin())await reloadProfiles();render(true)}
 const segH=(id,opts,cur)=>`<div class="seg" id="${id}" data-v="${esc(cur||opts[0])}">${opts.map(x=>`<button class="${(cur||opts[0])===x?'on':''}" data-act="segPick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
 
@@ -2608,10 +2610,10 @@ async function loadBot(){const{data}=await sb.from('assistant_messages').select(
 function botView(c){
   const first=(c.contact||'').split(' ')[0];const msgs=D.bot||[];
   return `<div class="chathead"><span class="botav"><img src="${IMG.icon}" alt=""></span><div><h3>Tu asistente</h3><div class="xs muted"><span class="online"></span>Responde al momento, a cualquier hora</div></div></div>
-  <div class="quick mt16">${['¿Cuándo grabamos?','¿Qué tengo que preparar?','¿Cuánto pago este mes?','¿Cómo añado un día extra?','¿Cómo pido la baja?'].map(q=>`<button data-act="botQuick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="quick mt16">${((D.me.simple||D.me.role==='staff')?(D.me.role==='staff'?['¿Cuándo grabamos?','¿Cómo va la campaña?','¿Qué se publica esta semana?','¿Cómo van los resultados?','¿Para qué sirve el foro?']:['¿Tengo algo pendiente de pagar?','¿Cómo pago?','¿Cuándo grabamos?','¿Cómo va la campaña?','¿Qué se publica esta semana?','¿Cómo van mis resultados?']):['¿Cuándo grabamos?','¿Qué tengo que preparar?','¿Cuánto pago este mes?','¿Cómo añado un día extra?','¿Cómo pido la baja?']).map(q=>`<button data-act="botQuick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chat mt16" id="botBox">
     <div class="privacy">${I('lock','s')} Conversación privada: solo la ves tú</div>
-    <div class="msg them bot"><div class="who">Asistente</div>¡Hola${first?', '+esc(first):''}! Conozco tu cuenta: tus grabaciones, tus pagos y lo que necesitamos de ti. ¿En qué te ayudo?</div>
+    <div class="msg them bot"><div class="who">Asistente</div>¡Hola${first?', '+esc(first):''}! Conozco tu cuenta: ${D.me.role==='staff'?'grabaciones, campaña, publicaciones y resultados':'pagos, grabaciones, campaña, publicaciones y resultados'}. Pregúntame lo que quieras.</div>
     ${msgs.map(m=>`<div class="msg ${m.role==='user'?'me':'them bot'}">${m.role==='assistant'?'<div class="who">Asistente</div>':''}${esc(m.text).replace(/\n/g,'<br>')}</div>`).join('')}
     <div id="botTyping"></div>
     ${msgs.length?`<button class="xs muted" style="align-self:center;margin-top:6px" data-act="botClear">Borrar conversación</button>`:''}
@@ -2620,7 +2622,7 @@ function botView(c){
 async function botAsk(q){
   q=String(q||'').trim();if(!q)return;D.bot=D.bot||[];D.bot.push({role:'user',text:q});render(true);
   const t=$('#botTyping');if(t)t.innerHTML='<div class="typing"><i></i><i></i><i></i></div>';scrollChat();
-  const{data,error}=await sb.functions.invoke('assistant',{body:{text:q}});
+  const{data,error}=await sb.functions.invoke((D.me&&(D.me.simple||D.me.role==='staff'))?'asistente':'assistant',{body:{text:q}});
   const reply=error?(await errMsg(error)):(data?.reply||data?.error||'No he podido responder ahora.');
   D.bot.push({role:'assistant',text:reply,typing:true});render(true);
   const last=[...document.querySelectorAll('#botBox .msg.bot')].pop();
