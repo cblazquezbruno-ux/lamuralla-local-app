@@ -31,3 +31,7 @@ create table if not exists public.ideas(id uuid primary key default gen_random_u
 -- RLS: cliente ve lo suyo; su equipo (staff) ve calendario, campañas, ideas, resultados y propuestas de grabación (nunca pagos);
 -- el equipo de La Muralla (is_admin) lo gestiona todo. Ver políticas cuotas_*, rp_*, fb_*, camp_*, ideas_*, *_staff_sel en la base de datos.
 -- Triggers: private.idea_msg y private.prop_msg avisan por el chat cuando el cliente o su equipo deja una idea o propone día.
+
+-- v12–v14 · Foro del cliente (forum_msgs + forum_reads, aviso al móvil), borrar mensajes propios,
+-- marca del cliente (profiles.brand), campañas con presupuesto/gasto diario/tareas, lugar de pago (rec_props.place),
+-- client_card() para el equipo del cliente y endurecimiento (search_path, sin acceso anónimo a funciones internas).
