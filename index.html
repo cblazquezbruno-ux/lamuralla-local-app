@@ -557,6 +557,21 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 .th .vz{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 10%,#1f2124),#141518)}
 .th .rcd{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
 .anh{flex-wrap:wrap;row-gap:4px}.anh span{min-width:0}.anh em{white-space:nowrap;flex:none}
+/* calendario de contenido: blanco y por tipo, distinto al de campaña */
+.ctc{padding:14px 12px;border-radius:22px;background:#f4f2ec;color:#16171a}
+.ctc .calh b{color:#16171a}.ctc .calh button{color:#16171a;background:rgba(0,0,0,.06)}
+.ctc .dow2 span{color:#8a8a8a}
+.ct{position:relative;aspect-ratio:1/1.05;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:14px;color:#b5b5b5;box-shadow:0 1px 0 rgba(0,0,0,.04);animation:pop .35s both;animation-delay:calc(var(--i,0)*10ms);transition:transform .15s}
+.ct.has{color:#16171a}.ct:active{transform:scale(.95)}
+.ct .tb{display:flex;gap:3px;height:6px}.ct .tb i{width:12px;height:6px;border-radius:3px}
+.ct.t{box-shadow:inset 0 0 0 2px #16171a}
+.ct.sel{background:#16171a;color:#fff}
+.lgd2{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding:0 4px;font-size:12px;color:#555}.lgd2 span{display:inline-flex;align-items:center;gap:6px}.lgd2 i{width:14px;height:6px;border-radius:3px}
+.plist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);animation:pop .4s both}
+.pd{width:48px;height:52px;flex:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gris2);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.pd b{font-size:20px;color:var(--blanco);line-height:1}
+.pi .grow{flex:1;min-width:0}.pi em{display:block;font-style:normal;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.pi b{display:block;font-size:15px}.pi small{display:block;color:var(--gris2);font-size:12.5px}
 
 /* ===== real-app additions ===== */
 body{padding-top:env(safe-area-inset-top)}
@@ -1239,7 +1254,7 @@ function vLogin(){
   return `<div class="top"><img class="logo" src="${IMG.logo}" alt="La Muralla"></div>
   <div class="wrap stag">
     <section class="lgin">
-      <span class="betatag">Versión de prueba</span>
+      <span class="betatag">Aún no es la versión oficial</span>
       <h1 class="title-xl mt16">Inicia sesión</h1>
       <p class="muted mt8">Con el usuario y la contraseña que te hemos dado.</p>
       <form id="loginF" class="mt24" style="width:100%">
@@ -1249,7 +1264,7 @@ function vLogin(){
         <button class="btn o mt8" type="submit" id="lbtn">Entrar</button>
       </form>
       <p class="xs muted mt16"><a class="link" href="#" data-act="forgot">¿Has olvidado tu contraseña?</a></p>
-      <div class="notice mt24"><b>Versión de prueba.</b><span>Esto aún no es la app oficial: estamos puliendo la app antes de lanzarla en enero de 2027, y la vamos a probar contigo.</span></div>
+      <div class="notice mt24"><b>Estamos retocando y puliendo.</b><span>Esta versión aún no es la oficial: la estamos dejando perfecta para lanzarla en enero de 2027.</span></div>
       <a class="scrollhint mt24" href="#reel">¿Aún no trabajas con nosotros? ${I('chev','s')}</a>
     </section>
     <section id="reel" class="reelsec">
@@ -2097,7 +2112,7 @@ const isStaff=()=>D.me?.role==='staff';
 const billDay=c=>Math.min(27,Math.max(1,num(c&&c.bill_day)||9));
 const cycleOf=(d,c)=>{let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<=billDay(c)){m--;if(m<0){m=11;y--}}return `${y}-${pad(m+1)}`};
 const dueOf=(k,c)=>{const[y,m]=k.split('-').map(Number);return iso(new Date(y,m,billDay(c)))};
-const GRACE=2;const graceEnd=(k,c)=>iso(addDays(parse(dueOf(k,c)),GRACE));
+const WARN=3;const graceEnd=(k,c)=>dueOf(k,c);const winStart=(k,c)=>iso(addDays(parse(dueOf(k,c)),-WARN));
 const leftTxt=n=>n<=0?'Hoy es el último día para abonar':n===1?'Queda 1 día para abonar':`Quedan ${n} días para abonar`;
 const nextYm=k=>{const[y,m]=k.split('-').map(Number);return ym(new Date(y,m,1))};
 const mesDe=k=>MES[+k.slice(5,7)-1];
@@ -2105,7 +2120,7 @@ const cycleRange=(k,c)=>{const[y,m]=k.split('-').map(Number),a=new Date(y,m-1,bi
 const cli=cid=>isAdmin()?prof(cid):D.me;
 const cuotaOf=(cid,m)=>(D.cuotas||[]).find(q=>q.client_id===cid&&q.month===m);
 function cuotaRows(c){const fee=num(c.price),cur=cycleOf(TODAY,c);let m=c.start_date?cycleOf(parse(c.start_date),c):cur;const out=[];let g=0;
-  const t=iso(TODAY);while(m<=cur&&g++<36){const q=cuotaOf(c.id,m),paid=num(q&&q.paid),due=dueOf(m,c),ge=graceEnd(m,c);out.push({m,q,paid,fee,due,ge,left:inDays(ge),extra:Math.max(0,paid-fee),part:paid>0&&paid<fee,st:fee>0&&paid>=fee?'ok':t<due?'curso':t<=ge?'plazo':'debe'});m=nextYm(m)}
+  const t=iso(TODAY);while(m<=cur&&g++<36){const q=cuotaOf(c.id,m),paid=num(q&&q.paid),due=dueOf(m,c),ge=graceEnd(m,c);out.push({m,q,paid,fee,due,ge,left:inDays(ge),extra:Math.max(0,paid-fee),part:paid>0&&paid<fee,st:fee>0&&paid>=fee?'ok':t<winStart(m,c)?'curso':t<=due?'plazo':'debe'});m=nextYm(m)}
   return out}
 const payMethod=c=>{const qs=(D.cuotas||[]).filter(q=>q.client_id===c.id&&q.method);return qs.length?qs[qs.length-1].method:'efectivo'};
 const campBudget=(cid,m)=>{const c=cli(cid);return (D.cuotas||[]).filter(q=>q.client_id===cid&&q.to_campaign===m).reduce((a,q)=>a+Math.max(0,num(q.paid)-num(c.price)),0)};
@@ -2139,7 +2154,7 @@ function nextList(c,n){const t=iso(TODAY),it=[];recsOf(c.id).filter(b=>b.date>=t
   postsOf(c.id).filter(p=>p.date>=t).forEach(p=>it.push({k:p.date,t:`${esc(ptName(p.type))} · ${esc(p.title)}`,s:'',id:p.id}));
   return it.sort((a,b)=>a.k.localeCompare(b.k)).slice(0,n)}
 function nxRow(x){const d=parse(x.k),n=inDays(x.k);return `<button class="nx" ${x.id?`data-act="viewPost" data-id="${x.id}"`:`data-act="simDay" data-d="${x.k}"`}><span class="nd"><b>${d.getDate()}</b>${DIA[d.getDay()].slice(0,3)}</span><span class="dot ${x.r?'r':''}"></span><span class="grow"><b>${x.t}</b>${x.s?`<small>${x.s}</small>`:''}</span>${n<=3?`<em>${n===0?'hoy':n===1?'mañana':`en ${n} días`}</em>`:''}</button>`}
-function betaBar(){return `<p class="betaf"><button class="link" data-act="betaInfo">Versión de prueba</button> · estamos puliendo la app antes de lanzarla</p>`}
+function betaBar(){return `<p class="betaf"><button class="link" data-act="betaInfo">Aún no es la versión oficial</button> · estamos retocando y puliendo</p>`}
 const TEAMPIC={bruno:IMG.bruno,jesus:IMG.jesus,'jesús':IMG.jesus,jose:IMG.jp,'josé':IMG.jp,'jose pedro':IMG.jp,'josé pedro':IMG.jp};
 const teamPicByName=n=>{const k=norm(n||'');return TEAMPIC[k]||TEAMPIC[k.split(/\s/)[0]]||''};
 const avatar=(name,src,s=34)=>src?`<img class="av" src="${src}" alt="" style="width:${s}px;height:${s}px">`:`<span class="av ini" style="width:${s}px;height:${s}px">${esc((name||'?').trim()[0]||'?')}</span>`;
@@ -2206,7 +2221,7 @@ function dBudget(c,k){const s=campStats(c,k);
    <div class="bud3"><div>${I('chart','s')}<b>${eur(s.today)}</b><small>Hoy</small></div><div>${I('chart','s')}<b>${eur(s.week)}</b><small>Esta semana</small></div><div>${I('card','s')}<b>${eur(s.rest)}</b><small>Restante</small></div></div>
    <svg class="wave" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 30 C60 10 120 38 200 22 S330 6 400 18 L400 40 L0 40Z"/></svg></button>`}
 
-function dCal(c,small){if(!ui.campM)ui.campM=ym(TODAY);const m=ui.campM,[y,mm]=m.split('-').map(Number),ps=postsOf(c.id,m),rs=recsOf(c.id).filter(b=>b.date.startsWith(m));
+function dCal(c,mode){if(mode==='content')return cCal(c);if(!ui.campM)ui.campM=ym(TODAY);const m=ui.campM,[y,mm]=m.split('-').map(Number),ps=postsOf(c.id,m),rs=recsOf(c.id).filter(b=>b.date.startsWith(m));
   const sel=ui.calSel&&ui.calSel.startsWith(m)?ui.calSel:null,first=new Date(y,mm-1,1),startW=(first.getDay()+6)%7,dim=new Date(y,mm,0).getDate();let cells='';for(let i=0;i<startW;i++)cells+='<span></span>';
   for(let d=1;d<=dim;d++){const k=`${m}-${pad(d)}`,dp=ps.filter(p=>p.date===k),dr=rs.filter(b=>b.date===k),cp=campOn(c.id,k),start=campsOf(c.id).some(x=>x.starts===k);
     const ic=dr.length?'cam':start?'star':dp.length?(PIC[dp[0].type]||'film'):'';
@@ -2216,6 +2231,17 @@ function dCal(c,small){if(!ui.campM)ui.campM=ym(TODAY);const m=ui.campM,[y,mm]=m
    <div class="dow2">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${cells}</div>
    <div class="lgd"><span>${I('cam','s')} Grabación</span><span>${I('film','s')} Reel</span><span>${I('img','s')} Carrusel / foto</span><span>${I('star','s')} Campaña</span></div></div>
    ${sel?`<div class="dayb"><b>${cap(nice(sel))}</b>${it||'<p class="small muted mt8">Nada este día.</p>'}</div>`:''}`}
+const TCOL={reel:'#ff7a59',carrusel:'#5ab0ff',foto:'#ffd166',story:'#b18cff',tiktok:'#b18cff',otro:'#9aa0a6',rec:'#4fd1c5'};
+function cCal(c){if(!ui.contM)ui.contM=ym(TODAY);const m=ui.contM,[y,mm]=m.split('-').map(Number),ps=postsOf(c.id,m),rs=recsOf(c.id).filter(b=>b.date.startsWith(m));
+  const sel=ui.contSel&&ui.contSel.startsWith(m)?ui.contSel:null,first=new Date(y,mm-1,1),startW=(first.getDay()+6)%7,dim=new Date(y,mm,0).getDate();let cells='';for(let i=0;i<startW;i++)cells+='<span></span>';
+  for(let d=1;d<=dim;d++){const k=`${m}-${pad(d)}`,dp=ps.filter(p=>p.date===k),dr=rs.filter(b=>b.date===k),items=[...dr.map(()=>'rec'),...dp.map(p=>p.type)];
+    cells+=`<button class="ct ${k===iso(TODAY)?'t':''} ${k===sel?'sel':''} ${items.length?'has':''}" style="--i:${d}" data-act="contPick" data-d="${k}"><span>${d}</span><span class="tb">${items.slice(0,3).map(t=>`<i style="background:${TCOL[t]||TCOL.otro}"></i>`).join('')}</span></button>`}
+  const up=[...rs.map(b=>({k:b.date,t:'rec',n:'Grabación'+(b.content?' · '+b.content:''),s:b.slot})),...ps.map(p=>({k:p.date,t:p.type,n:p.title,s:ptName(p.type),id:p.id}))].filter(x=>!sel||x.k===sel).sort((a,b)=>a.k.localeCompare(b.k));
+  return `<div class="ctc"><div class="calh"><button data-act="contNav" data-d="-1" aria-label="Mes anterior">${I('chevL','s')}</button><b>${cap(MES[mm-1])} ${y}</b><button data-act="contNav" data-d="1" aria-label="Mes siguiente">${I('chev','s')}</button></div>
+   <div class="dow2">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${cells}</div>
+   <div class="lgd2">${[['reel','Reel'],['carrusel','Carrusel'],['foto','Foto'],['story','Story'],['rec','Grabación']].map(([k,l])=>`<span><i style="background:${TCOL[k]}"></i>${l}</span>`).join('')}</div></div>
+  <div class="h3row"><h3>${sel?cap(nice(sel)):'Lo que se publica este mes'}</h3>${sel?`<button class="link small" data-act="contPick" data-d="${sel}">Ver todo</button>`:''}</div>
+  <div class="plist">${up.length?up.map(x=>{const d=parse(x.k);return `<button class="pi" ${x.id?`data-act="viewPost" data-id="${x.id}"`:''}><span class="pd" style="--c:${TCOL[x.t]||TCOL.otro}"><b>${d.getDate()}</b>${DIA[d.getDay()].slice(0,3)}</span><span class="grow"><em style="color:${TCOL[x.t]||TCOL.otro}">${x.t==='rec'?'Grabación':esc(x.s)}</em><b>${esc(x.n)}</b>${x.t==='rec'?`<small>${esc(x.s)}</small>`:''}</span>${x.id?I('chev','s'):''}</button>`}).join(''):'<p class="small muted" style="padding:12px 0">Nada programado.</p>'}</div>`}
 function dayItems(c,k){const staff=isStaff(),out=[];
   campsOf(c.id).forEach(x=>{if(x.starts===k)out.push(`<div class="ag2 cp">${I('star','s')}<div class="grow"><b>Empieza ${esc(x.title)}</b><small>Hasta el ${dm(x.ends)}</small></div></div>`);if(x.ends===k)out.push(`<div class="ag2 cp">${I('star','s')}<div class="grow"><b>Último día de ${esc(x.title)}</b></div></div>`)});
   recsOf(c.id).filter(b=>b.date===k).forEach(b=>out.push(`<div class="ag2 r">${I('cam','s')}<div class="grow"><b>Grabación · ${esc(b.slot)}</b><small>${b.content?esc(b.content)+' · ':''}con ${esc(b.who_name||'el equipo')}</small></div></div>`));
@@ -2231,7 +2257,7 @@ function dHome(c){const staff=isStaff(),k=campNow(c),rs=reportsOf(c.id),gr=rs.le
   return `${k?`<p class="hi">Hola${nm?', <b>'+esc(nm)+'</b>':''} · ${DIA[TODAY.getDay()]} ${TODAY.getDate()} de ${MES[TODAY.getMonth()]}</p>`:''}${dHero(c)}
   <div class="g2 mt16">${dNext(c)}${staff?'':dPay(c)}</div>
   ${k?dBudget(c,k):''}
-  <div class="h3row"><h3>${k?'Calendario de campaña':'Tu calendario'}</h3><button class="link small" data-act="tab" data-t="contenido">Ver completo ${I('chev','s')}</button></div>
+  <div class="h3row"><h3>${k?'Calendario de campaña':'Tu calendario'}</h3><button class="link small" data-act="tab" data-t="campana">Ver campaña ${I('chev','s')}</button></div>
   ${dCal(c)}
   ${k?dSteps(c,k):''}
   <div class="rows2 mt24">
@@ -2261,7 +2287,7 @@ function pgPagos(c){const{rows,debe,plazo}=payState(c),pend=[...debe,...plazo],c
   return `<div class="paybig ${debe.length?'ko':'ok'}"><span class="hglow"></span>${debe.length?`<span class="hk2">${I('warn','s')} Falta por abonar</span><b data-count="${tot}">${eur(tot)}</b><p>${debe.map(r=>cap(mesDe(r.m))).join(' y ')} · el plazo acabó el ${dm(debe[0].ge)}</p>`:plazo.length?`<span class="hk2">${leftTxt(plazo[0].left)}</span><div class="cdbig"><b>${Math.max(0,plazo[0].left)}</b><span>${plazo[0].left===1?'día':'días'}</span></div><p>${plazo.map(r=>cap(mesDe(r.m))).join(' y ')} · ${eur(ptot)} · puedes abonarlo hasta el ${dm(plazo[0].ge)}</p>`:`<span class="hk2">Todo al día</span><b>${I('check')}</b><p>Gracias. El próximo se abona el ${rows.length?dm(dueOf(rows[rows.length-1].m,c)):'—'}</p>`}</div>
   ${cobro?`<div class="cobro mt12">${I('clock')}<div><b>${cobro.place==='muralla'?'Vienes a La Muralla':'Pasamos por tu local'}</b><small>${nice(cobro.date)}${cobro.hora?' · '+esc(cobro.hora):''} · ${cobro.status==='agendada'?'confirmado':'pendiente de confirmar'}</small></div></div>`:pend.length?`<button class="btn ac mt12" data-act="simCobro">${I('euro','s')} Elegir cómo y cuándo abonar</button>`:''}
   <h3 class="mt24">Tus meses</h3>
-  <div class="mlist">${rows.slice().reverse().map(r=>`<div class="mc ${r.st}"><div class="mcl"><b>${cap(mesDe(r.m))}</b><small>${cycleRange(r.m,c)}</small></div><div class="mcr">${badge(r)}<b>${eur(r.paid||r.fee)}</b><small>${r.st==='ok'?`${short(r.q.paid_on)} · <span class="sign">firmado</span>`:r.st==='debe'?`plazo hasta el ${short(r.ge)}`:r.st==='plazo'?`${r.left<=0?'hoy último día':r.left===1?'queda 1 día':`quedan ${r.left} días`}`:`se abona del ${parse(r.due).getDate()} al ${short(r.ge)}`}</small></div></div>${r.extra?`<p class="xs mcx">${I('star','s')} Sobraron ${eur(r.extra)}${r.q.to_campaign?` → campaña de ${mesDe(r.q.to_campaign)} (ya pagada)`:''}</p>`:''}`).join('')}</div>
+  <div class="mlist">${rows.slice().reverse().map(r=>`<div class="mc ${r.st}"><div class="mcl"><b>${cap(mesDe(r.m))}</b><small>${cycleRange(r.m,c)}</small></div><div class="mcr">${badge(r)}<b>${eur(r.paid||r.fee)}</b><small>${r.st==='ok'?`${short(r.q.paid_on)} · <span class="sign">firmado</span>`:r.st==='debe'?`plazo hasta el ${short(r.ge)}`:r.st==='plazo'?`${r.left<=0?'hoy último día':r.left===1?'queda 1 día':`quedan ${r.left} días`}`:`se abona del ${parse(winStart(r.m,c)).getDate()} al ${short(r.due)}`}</small></div></div>${r.extra?`<p class="xs mcx">${I('star','s')} Sobraron ${eur(r.extra)}${r.q.to_campaign?` → campaña de ${mesDe(r.q.to_campaign)} (ya pagada)`:''}</p>`:''}`).join('')}</div>
   <p class="xs muted mt16">${eur(c.price)} al mes · ${ivaFor(c)===0?'sin IVA':'+ IVA'} · ${esc(payMethod(c))} · se abona cada día ${billDay(c)}</p><div style="height:90px"></div>`}
 
 function pgGrab(c){const up=upRecs(c.id),past=recsOf(c.id).filter(b=>b.date<iso(TODAY)).slice(-3).reverse(),pr=propsOf(c.id,'grabacion').filter(p=>p.status==='pendiente');
@@ -2276,7 +2302,7 @@ function statViz(c){const rs=reportsOf(c.id);if(!rs.length)return `<div class="v
   const a=rs[0],b=rs[rs.length-1],big=(k,l)=>{if(b.data[k]===undefined||b.data[k]==='')return'';const d=rs.length>1&&num(a.data[k])?num(b.data[k])-num(a.data[k]):0,pc=d&&num(a.data[k])?Math.round(d/num(a.data[k])*100):0;return `<div class="kp"><small>${l}</small><b data-countn="${num(b.data[k])}">${fmtN(b.data[k])}</b>${d?`<span class="${d>0?'c-ok':'c-ko'}">${d>0?'▲':'▼'} ${pc>0?'+':''}${pc} %</span>`:''}</div>`};
   const ser=k=>rs.map(r=>num(r.data[k])),bars=k=>{const v=ser(k),mx=Math.max(1,...v),mn=Math.min(...v)*.8;return `<div class="bars">${rs.map((r,i)=>`<div class="bc"><b>${fmtN(v[i])}</b><i style="--h:${Math.max(8,Math.round((v[i]-mn)/Math.max(1,mx-mn)*100))}%;animation-delay:${i*90}ms"></i><span>${MES[+r.month.slice(5)-1].slice(0,3)}</span></div>`).join('')}</div>`};
   return `<div class="vz"><span class="glowb"></span><small class="vzt">Desde ${mesDe(a.month)}</small><div class="kps">${big('seguidores','Seguidores')}${big('alcance','Alcance')}${big('visualizaciones','Visualizaciones')}${big('interacciones','Interacciones')}</div>${rs.length>1?`<small class="vzt mt16">Seguidores mes a mes</small>${bars('seguidores')}`:''}</div>`}
-function pgContenido(c){return `${statViz(c)}${analysisView(c)}<div class="h3row"><h3>Calendario</h3></div>${dCal(c)}<div style="height:90px"></div>`}
+function pgContenido(c){return `${statViz(c)}${analysisView(c)}<div class="h3row"><h3>Calendario de contenido</h3></div>${dCal(c,'content')}<div style="height:90px"></div>`}
 
 function fmsg(m,teamView){const mine=m.sender_id===D.me.id,pic=m.team?teamPicByName(m.sender_name):(m.sender_photo?`${CFG.url}/storage/v1/object/public/logos/${m.sender_photo}`:'');
   return `<div class="fm ${mine?'me':''}">${mine?'':avatar(m.sender_name,pic,30)}<div class="msg ${mine?'me':'them'}" ${mine||isAdmin()?`data-act="fDel" data-id="${m.id}"`:''}>${mine?'':`<div class="who">${esc(m.sender_name||'')}${m.team?' · La Muralla':''}</div>`}${esc(m.text).replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" class="flink">$1</a>')}<div class="t">${hhmm(m.created_at)}</div></div></div>`}
@@ -2369,7 +2395,9 @@ async function reloadSimple(){await loadAll();if(isAdmin())await reloadProfiles(
 const segH=(id,opts,cur)=>`<div class="seg" id="${id}" data-v="${esc(cur||opts[0])}">${opts.map(x=>`<button class="${(cur||opts[0])===x?'on':''}" data-act="segPick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
 
 Object.assign(A,{
-  betaInfo(){sheet(`<span class="label">Versión de prueba</span><h2 class="mt4">Esta no es la app oficial.</h2><p class="small muted mt8">Es una prueba que estamos haciendo contigo para ver mejoras, cambios y lo que echas en falta. La app oficial sale en <b>enero de 2027</b>.</p><p class="small muted mt8">Ahora mismo puedes ver tus pagos, el calendario de grabaciones y publicaciones, tus campañas, dejarnos ideas y ver tus resultados.</p><button class="btn outline mt24" data-act="closeSheet">Entendido</button>`)},
+  betaInfo(){sheet(`<span class="label">Versión previa</span><h2 class="mt4">Aún no es la versión oficial.</h2><p class="small muted mt8">Estamos retocando y puliendo la app para lanzarla en <b>enero de 2027</b>. Si ves algo que mejorar, cuéntanoslo por el chat.</p><p class="small muted mt8">Ya puedes ver tus pagos, tus grabaciones, tu campaña, el calendario de contenido, tus resultados y hablar con nosotros.</p><button class="btn outline mt24" data-act="closeSheet">Entendido</button>`)},
+  contPick(el){const k=el.dataset.d;ui.contSel=ui.contSel===k?null:k;render(true)},
+  contNav(el){const[y,m]=(ui.contM||ym(TODAY)).split('-').map(Number);ui.contM=ym(new Date(y,m-1+(+el.dataset.d),1));ui.contSel=null;render(true)},
   repPick(el){ui.repM=el.dataset.m;render(true)},
   calPick(el){const k=el.dataset.d;ui.calSel=ui.calSel===k?null:k;render(true)},
   campNav(el){const[y,m]=(ui.campM||ym(TODAY)).split('-').map(Number);ui.campM=ym(new Date(y,m-1+(+el.dataset.d),1));ui.calSel=null;render(true)},
