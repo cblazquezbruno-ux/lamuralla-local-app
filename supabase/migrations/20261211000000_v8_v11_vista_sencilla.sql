@@ -35,3 +35,8 @@ create table if not exists public.ideas(id uuid primary key default gen_random_u
 -- v12–v14 · Foro del cliente (forum_msgs + forum_reads, aviso al móvil), borrar mensajes propios,
 -- marca del cliente (profiles.brand), campañas con presupuesto/gasto diario/tareas, lugar de pago (rec_props.place),
 -- client_card() para el equipo del cliente y endurecimiento (search_path, sin acceso anónimo a funciones internas).
+
+-- v15 (12 dic 2026): misma app para todos los clientes y logos privados al listar
+alter table public.profiles alter column simple set default true;
+update public.profiles set simple = true where role = 'client' and simple is distinct from true;
+alter policy lm_logos_sel on storage.objects using (bucket_id = 'logos' and (public.is_admin() or (storage.foldername(name))[1] = (select auth.uid())::text));

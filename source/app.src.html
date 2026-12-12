@@ -891,7 +891,7 @@ function progress(el,txt){if(el)el.textContent=txt}
 
 /* ================= CLIENTE ================= */
 function vClient(){
-  let body='';const c=D.me;if(c.simple||c.role==='staff')return vSimple(c);
+  let body='';const c=D.me;if(c.role==='client'||c.role==='staff')return vSimple(c);
   if(ui.tab==='inicio')body=cInicio(c);if(ui.tab==='contenido')body=cContenido(c);if(ui.tab==='pagos')body=cPagos(c);if(ui.tab==='chat')body=cChat(c);if(ui.tab==='perfil')body=cPerfil(c);
   const un=unreadFor(c.id);
   const tabs=[['inicio','home','Inicio'],['contenido','film','Contenido'],['pagos','card','Pagos'],['chat','chat','Chat'],['perfil','user','Perfil']];
@@ -1222,7 +1222,7 @@ function cpTareas(c){
 }
 function cpPagos(c){
   const m=workMonth(),pays=D.payments.filter(x=>x.client_id===c.id),invs=D.invoices.filter(x=>x.client_id===c.id),invBy={};invs.forEach(v=>invBy[v.payment_id]=v);
-  return `${c.simple?simpleAdminPagos(c):''}<div class="card">${monthLines(m,c).map(l=>`<div class="line"><span class="l">${esc(l.label)}</span><span class="r">${eur(l.base)}</span></div>`).join('')}${pendingExtras(m,c.id)?`<p class="small mt8" style="color:var(--naranja2)">Extras sin pagar: ${eur(withIva(pendingExtras(m,c.id),c))}</p>`:''}</div>
+  return `${simpleAdminPagos(c)}<div class="card">${monthLines(m,c).map(l=>`<div class="line"><span class="l">${esc(l.label)}</span><span class="r">${eur(l.base)}</span></div>`).join('')}${pendingExtras(m,c.id)?`<p class="small mt8" style="color:var(--naranja2)">Extras sin pagar: ${eur(withIva(pendingExtras(m,c.id),c))}</p>`:''}</div>
   <button class="btn ghost sm mt12" data-act="addPay" data-id="${c.id}">${I('plus','s')} Registrar un pago (genera factura)</button>
   <div class="mt24 label">Pagos y facturas</div>
   <div class="lst mt12">${pays.length?pays.map(p=>{const v=invBy[p.id];return `<div class="li"><div class="grow"><b>${esc(p.concept)}</b><small>${short(p.date)} · ${esc(p.method||'')} · ${eur(p.base)} + ${p.iva??ivaFor(c)} %</small></div>${p.status==='pendiente'?`<button class="btn o sm" style="width:auto;padding:0 12px" data-act="confirmPay" data-id="${p.id}">Confirmar</button>`:v?`<a class="pill" data-path="${esc(v.pdf_path||'')}" ${v.pdf_path&&fu(v.pdf_path)?`href="${fu(v.pdf_path)}" target="_blank"`:'data-act="openPath"'}>${esc(v.number)}</a><button class="pill" data-act="resendInv" data-id="${p.id}" aria-label="Reenviar">${I('send','s')}</button>`:`<button class="pill" data-act="makeInv" data-id="${p.id}">Factura</button>`}</div>`}).join(''):'<div class="empty">Sin pagos.</div>'}</div>
@@ -1231,7 +1231,7 @@ function cpPagos(c){
 function aChat(){
   if(!ui.chatWith){
     const th=[...clients(),...D.profiles.filter(p=>p.role==='staff')].map(c=>({c,last:D.messages.filter(m=>m.client_id===c.id).slice(-1)[0],un:unreadFor(c.id)})).filter(x=>x.c.role==='client'||x.last).sort((a,b)=>(b.last?.created_at||'').localeCompare(a.last?.created_at||''));
-    const fo=clients().filter(c=>c.simple||D.profiles.some(p=>p.parent_id===c.id)).map(c=>{const fm=forumOf(c.id),l=fm[fm.length-1];return `<button class="li" data-act="openThread" data-id="foro:${c.id}">${lg(c)}<div class="grow"><b>Foro · ${esc(c.business)}</b><small>${l?esc(((l.sender_name||'')+': '+l.text).slice(0,64)):'Sin mensajes'}</small></div>${forumUnread(c.id)?`<span class="dot-n">${forumUnread(c.id)}</span>`:l?`<span class="xs muted">${hhmm(l.created_at)}</span>`:''}</button>`}).join('');
+    const fo=clients().map(c=>{const fm=forumOf(c.id),l=fm[fm.length-1];return `<button class="li" data-act="openThread" data-id="foro:${c.id}">${lg(c)}<div class="grow"><b>Foro · ${esc(c.business)}</b><small>${l?esc(((l.sender_name||'')+': '+l.text).slice(0,64)):'Sin mensajes'}</small></div>${forumUnread(c.id)?`<span class="dot-n">${forumUnread(c.id)}</span>`:l?`<span class="xs muted">${hhmm(l.created_at)}</span>`:''}</button>`}).join('');
     return `<span class="label g">Chat privado</span><h2 class="mt4">Conversaciones.</h2><p class="small muted mt8">Respondes como ${esc(myTeamName())}.</p>
     ${fo?`<div class="label n mt16">Foros</div><div class="lst mt8">${fo}</div><div class="label n mt16">Privados</div>`:''}<div class="lst mt16">${th.map(({c,last,un})=>`<button class="li" data-act="openThread" data-id="${c.id}">${lg(c)}<div class="grow"><b>${esc(c.role==='staff'?`${c.contact||'Equipo'} · ${c.business}`:c.business)}</b><small>${last?esc(((last.from_team?last.who+': ':'')+last.text).slice(0,64)):'Sin mensajes'}</small></div>${un?`<span class="dot-n">${un}</span>`:last?`<span class="xs muted">${hhmm(last.created_at)}</span>`:''}</button>`).join('')||'<div class="empty">Sin conversaciones.</div>'}</div>`;
   }
@@ -1827,8 +1827,8 @@ function sResultados(c){return `<span class="label">Resultados</span><h2 class="
 /* ---- equipo: tarjeta de la vista sencilla en la ficha del cliente ---- */
 function simpleAdminCard(c){
   const cp=propsOf(c.id,'cobro'),gp=propsOf(c.id,'grabacion').filter(p=>p.status==='pendiente'),recs=upRecs(c.id),camps=campsOf(c.id).filter(k=>k.ends>=iso(addDays(TODAY,-30))),staff=D.profiles.filter(p=>p.parent_id===c.id),ids=ideasOf(c.id),newI=ids.filter(i=>i.status==='nueva').length;
-  return `<div class="card" style="margin-bottom:12px"><div class="between"><div><b>Vista sencilla (beta)</b><div class="xs muted">Pagos, calendario, campañas, ideas y resultados en una pantalla</div></div><button class="sw ${c.simple?'on':''}" data-act="admSimple" data-id="${c.id}"></button></div>
-  ${c.simple?`<div class="row mt12" style="gap:8px"><div class="field" style="flex:1;margin:0"><label>Empezó el</label><input class="inp" type="date" id="smStart" value="${esc(c.start_date||'')}"></div><div class="field" style="width:110px;margin:0"><label>Paga cada día</label><input class="inp" type="number" min="1" max="27" id="smDay" value="${billDay(c)}"></div></div>
+  return `<div class="card" style="margin-bottom:12px;border-left:4px solid ${esc(brandOf(c).color)}"><div class="between"><div><b>Su app</b><div class="xs muted">Todos ven la misma app; aquí eliges su color, subtítulo, portada y foto. El logo se cambia tocando el de arriba.</div></div><span class="swatch" style="background:${esc(brandOf(c).color)}"></span></div>
+  ${true?`<div class="row mt12" style="gap:8px"><div class="field" style="flex:1;margin:0"><label>Empezó el</label><input class="inp" type="date" id="smStart" value="${esc(c.start_date||'')}"></div><div class="field" style="width:110px;margin:0"><label>Paga cada día</label><input class="inp" type="number" min="1" max="27" id="smDay" value="${billDay(c)}"></div></div>
   <div class="row mt8" style="gap:8px"><div class="field" style="flex:1;margin:0"><label>Color de su marca</label><input class="inp" type="color" id="smCol" value="${esc(brandOf(c).color)}" style="padding:4px;height:44px"></div><div class="field" style="flex:1.6;margin:0"><label>Subtítulo</label><input class="inp" id="smSub" value="${esc(brandOf(c).sub||'')}" placeholder="Fisioterapia"></div></div>
   <div class="row mt8" style="gap:8px"><button class="btn ghost sm" data-act="admSimpleSave" data-id="${c.id}">Guardar</button><label class="btn ghost sm" style="position:relative;overflow:hidden">${I('img','s')} ${brandOf(c).hero?'Cambiar portada':'Foto de portada'}<input type="file" accept="image/*" id="upHeroC" data-cid="${c.id}" style="position:absolute;inset:0;opacity:0"></label></div>
   <div class="row mt8" style="gap:8px"><label class="btn ghost sm" style="position:relative;overflow:hidden">${I('user','s')} ${c.photo_path?'Cambiar foto':'Foto del dueño'}<input type="file" accept="image/*" id="upPhotoC" data-cid="${c.id}" style="position:absolute;inset:0;opacity:0"></label></div>
@@ -2622,7 +2622,7 @@ async function loadBot(){const{data}=await sb.from('assistant_messages').select(
 function botView(c){
   const first=(c.contact||'').split(' ')[0];const msgs=D.bot||[];
   return `<div class="chathead"><span class="botav"><img src="${IMG.icon}" alt=""></span><div><h3>Tu asistente</h3><div class="xs muted"><span class="online"></span>Responde al momento, a cualquier hora</div></div></div>
-  <div class="quick mt16">${((D.me.simple||D.me.role==='staff')?(D.me.role==='staff'?['¿Cuándo grabamos?','¿Cómo va la campaña?','¿Qué se publica esta semana?','¿Cómo van los resultados?','¿Para qué sirve el foro?']:['¿Tengo algo pendiente de pagar?','¿Cómo pago?','¿Cuándo grabamos?','¿Cómo va la campaña?','¿Qué se publica esta semana?','¿Cómo van mis resultados?']):['¿Cuándo grabamos?','¿Qué tengo que preparar?','¿Cuánto pago este mes?','¿Cómo añado un día extra?','¿Cómo pido la baja?']).map(q=>`<button data-act="botQuick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="quick mt16">${((!isAdmin())?(D.me.role==='staff'?['¿Cuándo grabamos?','¿Cómo va la campaña?','¿Qué se publica esta semana?','¿Cómo van los resultados?','¿Para qué sirve el foro?']:['¿Tengo algo pendiente de pagar?','¿Cómo pago?','¿Cuándo grabamos?','¿Cómo va la campaña?','¿Qué se publica esta semana?','¿Cómo van mis resultados?']):['¿Cuándo grabamos?','¿Qué tengo que preparar?','¿Cuánto pago este mes?','¿Cómo añado un día extra?','¿Cómo pido la baja?']).map(q=>`<button data-act="botQuick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chat mt16" id="botBox">
     <div class="privacy">${I('lock','s')} Conversación privada: solo la ves tú</div>
     <div class="msg them bot"><div class="who">Asistente</div>¡Hola${first?', '+esc(first):''}! Conozco tu cuenta: ${D.me.role==='staff'?'grabaciones, campaña, publicaciones y resultados':'pagos, grabaciones, campaña, publicaciones y resultados'}. Pregúntame lo que quieras.</div>
@@ -2634,7 +2634,7 @@ function botView(c){
 async function botAsk(q){
   q=String(q||'').trim();if(!q)return;D.bot=D.bot||[];D.bot.push({role:'user',text:q});render(true);
   const t=$('#botTyping');if(t)t.innerHTML='<div class="typing"><i></i><i></i><i></i></div>';scrollChat();
-  const{data,error}=await sb.functions.invoke((D.me&&(D.me.simple||D.me.role==='staff'))?'asistente':'assistant',{body:{text:q}});
+  const{data,error}=await sb.functions.invoke((D.me&&!isAdmin())?'asistente':'assistant',{body:{text:q}});
   const reply=error?(await errMsg(error)):(data?.reply||data?.error||'No he podido responder ahora.');
   D.bot.push({role:'assistant',text:reply,typing:true});render(true);
   const last=[...document.querySelectorAll('#botBox .msg.bot')].pop();
