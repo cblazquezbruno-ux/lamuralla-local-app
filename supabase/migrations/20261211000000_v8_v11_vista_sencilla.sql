@@ -40,3 +40,7 @@ create table if not exists public.ideas(id uuid primary key default gen_random_u
 alter table public.profiles alter column simple set default true;
 update public.profiles set simple = true where role = 'client' and simple is distinct from true;
 alter policy lm_logos_sel on storage.objects using (bucket_id = 'logos' and (public.is_admin() or (storage.foldername(name))[1] = (select auth.uid())::text));
+
+-- v16 (12 dic 2026): private.daily_reminders ampliada: grabación de mañana al foro si hay equipo;
+-- avisos de pago el primer (día X-3) y último día (X) del plazo si no está pagado, salvo brand.payRemind=false
+-- (definición completa en la base de datos)
