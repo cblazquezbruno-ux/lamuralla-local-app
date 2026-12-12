@@ -592,3 +592,20 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 
 .stag>.lit{opacity:1}
 .tcard.rv .tapme{background:var(--ac,var(--naranja));color:#111;margin-top:0;padding:10px 14px;align-self:center}
+.paybar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px 12px 12px;margin:2px 0 14px;border-radius:20px;background:linear-gradient(120deg,#4a1716,#24100f);border:1.5px solid rgba(239,127,123,.6);color:#ffd0cc;animation:pop .4s both,litr 1.8s ease-in-out .5s infinite;font-family:inherit;cursor:pointer}
+.stag>.paybar{opacity:1}
+.paybar b{display:block;font-size:16px;color:#fff}.paybar small{display:block;font-size:12.5px;color:#ffb3ad;margin-top:2px}
+.paybar .warn{width:40px;height:40px;border-radius:12px;flex:none}
+.pbgo{flex:none;display:flex;align-items:center;gap:4px;padding:9px 12px;border-radius:12px;background:#ff6b5f;color:#fff;font-weight:800;font-size:13px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wkd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-family:inherit;cursor:pointer;min-height:78px}
+.wkd small{font-size:10.5px;color:var(--gris);text-transform:capitalize}.wkd b{font-size:18px;line-height:1.1}.wkd>span{height:16px;display:grid;place-items:center;color:var(--ac,var(--naranja))}.wkd>span .ico{width:14px;height:14px}
+.wkd.t{border-color:var(--ac,var(--naranja));box-shadow:inset 0 0 0 1px var(--ac,var(--naranja))}
+.wkd.has{background:color-mix(in srgb,var(--ac,var(--naranja)) 14%,var(--card))}
+.wkd.rec{background:var(--ac,var(--naranja));color:#111;border-color:transparent}.wkd.rec small,.wkd.rec>span{color:#111}
+.wkl{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.wki{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.wki b{display:block;font-size:14px}.wki small{display:block;font-size:12px;color:var(--gris);margin-top:1px}
+.wkic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ac,var(--naranja)) 18%,transparent);color:var(--ac,var(--naranja))}.wkic.rec{background:var(--ac,var(--naranja));color:#111}
+.paybar .grow{flex:1;min-width:0}
+.tcard{width:100%}

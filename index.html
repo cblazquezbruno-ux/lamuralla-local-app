@@ -612,6 +612,23 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 
 .stag>.lit{opacity:1}
 .tcard.rv .tapme{background:var(--ac,var(--naranja));color:#111;margin-top:0;padding:10px 14px;align-self:center}
+.paybar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px 12px 12px;margin:2px 0 14px;border-radius:20px;background:linear-gradient(120deg,#4a1716,#24100f);border:1.5px solid rgba(239,127,123,.6);color:#ffd0cc;animation:pop .4s both,litr 1.8s ease-in-out .5s infinite;font-family:inherit;cursor:pointer}
+.stag>.paybar{opacity:1}
+.paybar b{display:block;font-size:16px;color:#fff}.paybar small{display:block;font-size:12.5px;color:#ffb3ad;margin-top:2px}
+.paybar .warn{width:40px;height:40px;border-radius:12px;flex:none}
+.pbgo{flex:none;display:flex;align-items:center;gap:4px;padding:9px 12px;border-radius:12px;background:#ff6b5f;color:#fff;font-weight:800;font-size:13px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wkd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-family:inherit;cursor:pointer;min-height:78px}
+.wkd small{font-size:10.5px;color:var(--gris);text-transform:capitalize}.wkd b{font-size:18px;line-height:1.1}.wkd>span{height:16px;display:grid;place-items:center;color:var(--ac,var(--naranja))}.wkd>span .ico{width:14px;height:14px}
+.wkd.t{border-color:var(--ac,var(--naranja));box-shadow:inset 0 0 0 1px var(--ac,var(--naranja))}
+.wkd.has{background:color-mix(in srgb,var(--ac,var(--naranja)) 14%,var(--card))}
+.wkd.rec{background:var(--ac,var(--naranja));color:#111;border-color:transparent}.wkd.rec small,.wkd.rec>span{color:#111}
+.wkl{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.wki{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.wki b{display:block;font-size:14px}.wki small{display:block;font-size:12px;color:var(--gris);margin-top:1px}
+.wkic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ac,var(--naranja)) 18%,transparent);color:var(--ac,var(--naranja))}.wkic.rec{background:var(--ac,var(--naranja));color:#111}
+.paybar .grow{flex:1;min-width:0}
+.tcard{width:100%}
 
 /* ===== real-app additions ===== */
 body{padding-top:env(safe-area-inset-top)}
@@ -2248,7 +2265,7 @@ function vSimple(c0){const staff=isStaff();if(staff&&!(D.me.onboarding||{}).name
   return `<div class="th" style="--ac:${esc(br.color)}">
   <div class="top thtop">${home?`<div class="brandchip">${logo?`<img src="${logo}" alt="${esc(o.business||'')}">`:`<b>${esc(o.business||'')}</b>`}</div>`:`<div class="topbar-l"><button class="topback" data-act="tab" data-t="inicio" aria-label="Volver">${I('chevL','s')}</button><span class="pgt2">${ttl}</span></div>`}
    <div class="row" style="gap:10px">${home?`<button class="ibtn" data-act="askNotif" aria-label="Avisos">${I('bell')}${pushOn?'':'<i class="pdot"></i>'}</button>`:''}<button class="avbtn" data-act="simAcct" aria-label="Mi cuenta">${avatar(D.me.contact,myPhoto()||'',38)}</button></div></div>
-  <div class="wrap ${['foro','chat','bot'].includes(ui.tab)?'':'stag'}">${body}</div>${bar}
+  <div class="wrap ${['foro','chat','bot'].includes(ui.tab)?'':'stag'}">${['pagos','foro','chat','bot'].includes(ui.tab)?'':payBanner(c)}${body}</div>${bar}
   ${['chat','foro','bot'].includes(ui.tab)?'':`<button class="fab ${(staff?forumUnread(c.id):pu+forumUnread(c.id))?'lit':''}" data-act="tab" data-t="${staff?'foro':'chat'}" aria-label="Chat">${I('chat')}${(staff?forumUnread(c.id):pu+forumUnread(c.id))?'<i class="fdot"></i>':''}</button>`}</div>`;
 }
 
@@ -2302,6 +2319,16 @@ function dayItems(c,k){const staff=isStaff(),out=[];
   postsOf(c.id).filter(p=>p.date===k).forEach(p=>out.push(`<button class="ag2" data-act="${isAdmin()?'editPost':'viewPost'}" data-id="${p.id}">${I(PIC[p.type]||'film','s')}<div class="grow"><b>${esc(ptName(p.type))} · ${esc(p.title)}</b>${!staff&&num(p.ad_spend)&&campOn(c.id,p.date)?`<small>${eur(p.ad_spend)} de anuncio</small>`:''}</div>${I('chev','s')}</button>`));
   return out.join('')}
 
+function dWeek(c,k){const days=[...Array(7)].map((_,i)=>iso(addDays(TODAY,i))),tgt=k?'campana':'contenido';
+  const its=d=>[...recsOf(c.id).filter(b=>b.date===d).map(b=>({t:'rec',ic:'cam',n:b.content||'Grabación',s:b.slot+(b.who_name?' · con '+b.who_name:'')})),
+    ...campsOf(c.id).filter(x=>x.starts===d).map(x=>({t:'camp',ic:'star',n:'Empieza '+x.title,s:'Campaña'})),
+    ...postsOf(c.id).filter(p=>p.date===d).map(p=>({t:p.type,ic:PIC[p.type]||'film',n:p.title,s:ptName(p.type)}))];
+  const list=days.flatMap(d=>its(d).map(x=>({...x,d}))).slice(0,4);
+  return `<div class="h3row"><h3>Esta semana</h3><button class="link small" data-act="weekCal" data-t="${tgt}">Ver calendario ${I('chev','s')}</button></div>
+  <div class="wk">${days.map((d,i)=>{const x=its(d),dd=parse(d);return `<button class="wkd ${i===0?'t':''} ${x.length?'has':''} ${x.some(y=>y.t==='rec')?'rec':''}" data-act="weekCal" data-t="${tgt}" data-d="${d}"><small>${i===0?'Hoy':DIA[dd.getDay()].slice(0,3)}</small><b>${dd.getDate()}</b><span>${x.length?I(x[0].ic,'s'):''}</span></button>`}).join('')}</div>
+  ${list.length?`<div class="wkl">${list.map(x=>`<div class="wki"><span class="wkic ${x.t==='rec'?'rec':''}">${I(x.ic,'s')}</span><div class="grow"><b>${esc(x.n)}</b><small>${inDays(x.d)===0?'Hoy':inDays(x.d)===1?'Mañana':cap(DIA[parse(x.d).getDay()])+' '+parse(x.d).getDate()} · ${esc(x.s)}</small></div></div>`).join('')}</div>`:'<p class="small muted mt8">Nada programado esta semana.</p>'}`}
+function payBanner(c){if(isStaff())return '';const{debe}=payState(c);if(!debe.length)return '';const tot=debe.reduce((a,r)=>a+r.fee-r.paid,0),cobro=propsOf(c.id,'cobro')[0];
+  return `<button class="paybar" data-act="tab" data-t="pagos"><span class="warn">${I('warn')}</span><span class="grow"><b>Falta por abonar</b><small>${debe.map(r=>cap(mesDe(r.m))).join(' y ')} · ${eur(tot)}${cobro?` · ${cobro.place==='muralla'?'vienes':'vamos'} el ${short(cobro.date)}`:''}</small></span><span class="pbgo">${cobro?'Ver':'Pagar'} ${I('chev','s')}</span></button>`}
 function dSteps(c,k){const st=k.steps||[];if(!st.length)return '';const done=st.filter(x=>x.done).length;
   return `<div class="h3row"><h3>Cómo va tu campaña</h3><span class="xs muted">${done} de ${st.length}</span></div><div class="pbar"><i style="--w:${Math.round(done/st.length*100)}%"></i></div>
   <div class="steps">${st.map(x=>`<div class="stp ${x.done?'ok':''}"><span class="ck">${x.done?I('check','s'):''}</span><span class="grow">${esc(x.t)}</span><em>${x.done?'Hecho':'Próximo'}</em></div>`).join('')}</div>`}
@@ -2310,10 +2337,9 @@ function dHome(c){const staff=isStaff(),k=campNow(c),rs=reportsOf(c.id),gr=rs.le
   const nm=(D.me.contact||'').split(' ')[0];
   return `${k?`<p class="hi">Hola${nm?', <b>'+esc(nm)+'</b>':''} · ${DIA[TODAY.getDay()]} ${TODAY.getDate()} de ${MES[TODAY.getMonth()]}</p>`:''}${dHero(c)}
   ${!staff&&toReview(c.id).length?`<button class="tcard rv lit ac mt16" data-act="tab" data-t="contenido"><span class="rvi">${I('film')}</span><div class="grow"><div class="tch">Contenido</div><b>${toReview(c.id).length===1?'Tienes 1 publicación para revisar':`Tienes ${toReview(c.id).length} publicaciones para revisar`}</b><small>Dale el OK o dinos qué cambiarías</small></div><span class="tapme">Ver ${I('chev','s')}</span></button>`:''}
-  <div class="g2 mt16">${dNext(c)}${staff?'':dPay(c)}</div>
+  ${staff||payState(c).debe.length?`<div class="mt16">${dNext(c)}</div>`:`<div class="g2 mt16">${dNext(c)}${dPay(c)}</div>`}
   ${k?dBudget(c,k):''}
-  <div class="h3row"><h3>${k?'Calendario de campaña':'Tu calendario'}</h3><button class="link small" data-act="tab" data-t="campana">Ver campaña ${I('chev','s')}</button></div>
-  ${dCal(c)}
+  ${dWeek(c,k)}
   ${k?dSteps(c,k):''}
   <div class="rows2 mt24">
    <button class="r2" data-act="tab" data-t="contenido"><span class="ri">${I('chart')}</span><span class="grow"><b>Contenido y resultados</b><small>${gr>0?`+${fmtN(gr)} seguidores desde que empezamos`:'Calendario, publicaciones y métricas'}</small></span><span class="mbars"><i></i><i></i><i></i><i></i></span></button>
@@ -2490,6 +2516,7 @@ Object.assign(A,{
   contPick(el){const k=el.dataset.d;ui.contSel=ui.contSel===k?null:k;render(true)},
   contNav(el){const[y,m]=(ui.contM||ym(TODAY)).split('-').map(Number);ui.contM=ym(new Date(y,m-1+(+el.dataset.d),1));ui.contSel=null;render(true)},
   repPick(el){ui.repM=el.dataset.m;render(true)},
+  weekCal(el){const d=el.dataset.d,t=el.dataset.t;if(t==='campana'){if(d){ui.calSel=d;ui.campM=d.slice(0,7)}}else if(d){ui.contSel=d;ui.contM=d.slice(0,7)}ui.tab=t;pushNav('tab');vt(()=>render())},
   calPick(el){const k=el.dataset.d;ui.calSel=ui.calSel===k?null:k;render(true)},
   campNav(el){const[y,m]=(ui.campM||ym(TODAY)).split('-').map(Number);ui.campM=ym(new Date(y,m-1+(+el.dataset.d),1));ui.calSel=null;render(true)},
   simDay(el){const k=el.dataset.d;ui.calSel=k;ui.campM=k.slice(0,7);if(ui.tab!=='calendario'){ui.tab='calendario';try{history.replaceState({lml:'tab'},'')}catch(e){}render()}else render(true)},
