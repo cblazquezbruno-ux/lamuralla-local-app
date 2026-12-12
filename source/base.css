@@ -575,3 +575,7 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 .mc.debe .mcl b{font-size:19px}.mc.debe .mcl small{color:#ffb4ae}
 .mc.debe .sb.ko{font-size:13px;padding:6px 12px;background:#ef5350;color:#fff}
 .mc.debe .mcr b{font-size:20px;color:#fff}.mc.debe .mcr small{color:#ffb4ae;font-weight:700}
+
+.avbtn{background:none;border:0;padding:0;border-radius:50%;cursor:pointer;display:flex}
+.acct{display:flex;align-items:center;gap:16px}.acct h2{font-size:22px;line-height:1.15}
+.phpick.sm img,.phpick.sm>.ico{width:72px;height:72px}.phpick.sm>.ico{padding:22px}.phpick.sm span{font-size:11px}

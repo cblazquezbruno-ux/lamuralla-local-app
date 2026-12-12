@@ -596,6 +596,10 @@ body.thm .bc i,body.thm .bc:last-child i{background:linear-gradient(color-mix(in
 .mc.debe .sb.ko{font-size:13px;padding:6px 12px;background:#ef5350;color:#fff}
 .mc.debe .mcr b{font-size:20px;color:#fff}.mc.debe .mcr small{color:#ffb4ae;font-weight:700}
 
+.avbtn{background:none;border:0;padding:0;border-radius:50%;cursor:pointer;display:flex}
+.acct{display:flex;align-items:center;gap:16px}.acct h2{font-size:22px;line-height:1.15}
+.phpick.sm img,.phpick.sm>.ico{width:72px;height:72px}.phpick.sm>.ico{padding:22px}.phpick.sm span{font-size:11px}
+
 /* ===== real-app additions ===== */
 body{padding-top:env(safe-area-inset-top)}
 .top{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1993,6 +1997,8 @@ const A={
   quick(el){const i=$('#chatI');i.value=el.dataset.q;i.focus()},
   noInstall(){lsSet('lml-noinstall',true);render(true)},
   async askNotif(){await enablePush()},
+  simAcct(){simAcctSheet()},
+  simPw(){closeSheet(true);ui.tab=isStaff()?'foro':'chat';render();setTimeout(()=>{const i=$('#chatI')||$('#foroI');if(i){i.value='Hola, ¿me cambiáis la contraseña?';i.focus()}},250)},
   closeSheet(){sheetClose()},sheetClose(){sheetClose()},back(){if(history.state&&history.state.lml&&history.state.lml!=='sheet'){history.back()}else goBack()},closeCelebrate(){if(history.state&&history.state.lml==='cel')history.back();else closeCelebrate()},
   flipTicket(){const f=$('#tkf');if(f){f.classList.toggle('flipped');haptic();askGyro()}},
   chatWithTeam(){ui.tab='chat';ui.chatMode='team';pushNav('tab');vt(()=>render())},setMode(el){ui.chatMode=el.dataset.v;if(ui.chatMode==='bot'&&!D.bot){loadBot().then(()=>render(true))}render(true)},botQuick(el){botAsk(el.dataset.q)},async botClear(el){if(!confirmTwice(el,'¿Borrar? Toca otra vez'))return;await sb.from('assistant_messages').delete().eq('user_id',D.me.id);D.bot=[];render(true);toast('Conversación borrada')},
@@ -2186,6 +2192,15 @@ const forumUnread=cid=>{const r=(D.freads||[]).find(x=>x.client_id===cid),t=r?r.
 const privUnread=()=>D.messages.filter(m=>m.client_id===D.me.id&&m.from_team&&!m.read_by_client).length;
 const myPhoto=()=>photoUrl(D.me);
 
+function simAcctSheet(){const me=D.me,o=owner(),ph=myPhoto(),staff=isStaff(),pushOn=pushCapable()&&typeof Notification!=='undefined'&&Notification.permission==='granted'&&lsGet('lml-push',false);
+  sheet(`<div class="acct"><label class="phpick sm">${ph?`<img src="${ph}" alt="">`:I('user')}<input type="file" accept="image/*" id="upMyPhoto"><span>${ph?'Cambiar foto':'Añadir foto'}</span></label>
+   <div class="grow"><h2>${esc(me.contact||'')}</h2><p class="small muted">${esc(o.business||'')} · ${staff?'Equipo':'Titular'}</p></div></div>
+   <div class="rows2 mt16">
+    <button class="r2" data-act="askNotif"><span class="ri">${I('bell')}</span><span class="grow"><b>Avisos en el móvil</b><small>${pushOn?'Activados':'Toca para activarlos'}</small></span>${pushOn?`<span class="pill v">${I('check','s')}</span>`:I('chev','s')}</button>
+    <button class="r2" data-act="simPw"><span class="ri">${I('key')}</span><span class="grow"><b>Cambiar contraseña</b><small>Escríbenos y te la cambiamos</small></span>${I('chev','s')}</button>
+   </div>
+   <button class="btn mt24" style="background:transparent;border:1.5px solid rgba(239,83,80,.6);color:#ff8a87" data-act="logout">${I('out')} Cerrar sesión</button>
+   ${legalLinks()}`)}
 function staffSetup(){const me=D.me,ph=myPhoto();
   return `<div class="top"><img class="logo" src="${IMG.logo}" alt="La Muralla"></div><div class="wrap stag"><section class="lgin" style="min-height:calc(100svh - 120px)">
   <label class="phpick">${ph?`<img src="${ph}" alt="">`:I('user')}<input type="file" accept="image/*" id="upMyPhoto"><span>${ph?'Cambiar foto':'Añadir foto (opcional)'}</span></label>
@@ -2218,7 +2233,7 @@ function vSimple(c0){const staff=isStaff();if(staff&&!(D.me.onboarding||{}).name
   const ttl={pagos:'Pagos',grab:'Grabaciones',campana:'Campaña',contenido:'Contenido',calendario:'Contenido',foro:'Foro',chat:'La Muralla',bot:'Asistente'}[ui.tab]||'';
   return `<div class="th" style="--ac:${esc(br.color)}">
   <div class="top thtop">${home?`<div class="brandchip">${logo?`<img src="${logo}" alt="${esc(o.business||'')}">`:`<b>${esc(o.business||'')}</b>`}</div>`:`<div class="topbar-l"><button class="topback" data-act="tab" data-t="inicio" aria-label="Volver">${I('chevL','s')}</button><span class="pgt2">${ttl}</span></div>`}
-   <div class="row" style="gap:10px">${home?`<button class="ibtn" data-act="askNotif" aria-label="Avisos">${I('bell')}${pushOn?'':'<i class="pdot"></i>'}</button>`:''}${avatar(D.me.contact,myPhoto()||'',38)}</div></div>
+   <div class="row" style="gap:10px">${home?`<button class="ibtn" data-act="askNotif" aria-label="Avisos">${I('bell')}${pushOn?'':'<i class="pdot"></i>'}</button>`:''}<button class="avbtn" data-act="simAcct" aria-label="Mi cuenta">${avatar(D.me.contact,myPhoto()||'',38)}</button></div></div>
   <div class="wrap ${['foro','chat','bot'].includes(ui.tab)?'':'stag'}">${body}</div>${bar}
   ${['chat','foro','bot'].includes(ui.tab)?'':`<button class="fab ${(staff?forumUnread(c.id):pu+forumUnread(c.id))?'lit':''}" data-act="tab" data-t="${staff?'foro':'chat'}" aria-label="Chat">${I('chat')}${(staff?forumUnread(c.id):pu+forumUnread(c.id))?'<i class="fdot"></i>':''}</button>`}</div>`;
 }
@@ -2289,6 +2304,7 @@ function dHome(c){const staff=isStaff(),k=campNow(c),rs=reportsOf(c.id),gr=rs.le
    <button class="r2" data-act="tab" data-t="contenido"><span class="ri">${I('chart')}</span><span class="grow"><b>Contenido y resultados</b><small>${gr>0?`+${fmtN(gr)} seguidores desde que empezamos`:'Calendario, publicaciones y métricas'}</small></span><span class="mbars"><i></i><i></i><i></i><i></i></span></button>
    <button class="r2 ${fu?'lit ac':''}" data-act="tab" data-t="foro"><span class="ri">${I('users')}</span><span class="grow"><b>Foro del proyecto</b><small>${lf?`${esc((lf.sender_name||'').split(' ')[0])}: ${esc(lf.text.slice(0,38))}`:'Ideas, enlaces y propuestas con todo el equipo'}</small></span>${fu?`<span class="dot-n">${fu}</span>`:I('chev','s')}</button>
    <button class="r2" data-act="tab" data-t="bot"><span class="ri">${I('bot')}</span><span class="grow"><b>Asistente</b><small>Pregunta lo que quieras, a cualquier hora</small></span>${I('chev','s')}</button>
+   <button class="r2" data-act="simAcct"><span class="ri">${I('user')}</span><span class="grow"><b>Mi cuenta</b><small>Tu foto, avisos y cerrar sesión</small></span>${I('chev','s')}</button>
   </div>
   ${betaBar()}<div style="height:90px"></div>`}
 
@@ -2982,7 +2998,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file'
   try{
     if(t.id==='upC'){const st=$('#upCs'),fs=[...t.files];for(const [i,f] of fs.entries()){progress(st,`Subiendo ${i+1} de ${fs.length}: ${f.name}`);const path=await uploadTo(D.me.id,'cliente',f);const{error}=await sb.from('files').insert({client_id:D.me.id,kind:'cliente',title:f.name,path,mime:f.type,size:f.size,uploaded_by:D.me.id});if(error)throw error}
       const{data}=await sb.from('files').select('*').order('created_at',{ascending:false});D.files=data||[];render(true);toast(fs.length>1?`${fs.length} archivos enviados al equipo`:'Archivo enviado al equipo');haptic('ok')}
-    if(t.id==='upMyPhoto'){toast('Subiendo foto…');try{const path=await uploadLogo(D.me.id,t.files[0],`${D.me.id}/foto-${Date.now()}.jpg`);await upd('profiles',{photo_path:path},{id:D.me.id});D.me.photo_path=path;render(true);toast('Foto lista')}catch(err){toast(err.message||'No se pudo subir')}return}
+    if(t.id==='upMyPhoto'){toast('Subiendo foto…');try{const path=await uploadLogo(D.me.id,t.files[0],`${D.me.id}/foto-${Date.now()}.jpg`);await upd('profiles',{photo_path:path},{id:D.me.id});D.me.photo_path=path;closeSheet(true);render(true);toast('Foto lista')}catch(err){toast(err.message||'No se pudo subir')}return}
     if(t.id==='upIns'){const st=$('#insS');try{const{data}=await readInsights(t.files,m=>{if(st)st.textContent=m});const ks=Object.keys(data);
       ks.forEach(k=>{const i=document.querySelector(`[data-rp="${k}"]`);if(i){i.value=data[k];i.classList.add('filled')}});
       const month=$('#rpM').value,cid=ui.cid,cur={};document.querySelectorAll('[data-rp]').forEach(i=>{if(i.value!=='')cur[i.dataset.rp]=num(i.value)});const prev=reportsOf(cid).filter(x=>x.month<month).slice(-1)[0];
